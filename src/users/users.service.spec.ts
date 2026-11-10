@@ -84,4 +84,69 @@ describe('UsersService', () => {
       expect(results[0].email).toBe('alice@example.com');
     });
   });
+
+  describe('auth lookup helpers', () => {
+    it('findByEmailWithAuthDetails should call query builder', async () => {
+      const mockQb: any = {
+        addSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue({ id: 1, email: 'test@example.com' }),
+      };
+      mockRepository.createQueryBuilder.mockReturnValue(mockQb);
+
+      const user = await service.findByEmailWithAuthDetails('test@example.com');
+      expect(user).toBeDefined();
+      expect(mockQb.where).toHaveBeenCalled();
+    });
+
+    it('findByVerificationToken should call query builder', async () => {
+      const mockQb: any = {
+        addSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue({ id: 1, verificationToken: '123456' }),
+      };
+      mockRepository.createQueryBuilder.mockReturnValue(mockQb);
+
+      const user = await service.findByVerificationToken('123456');
+      expect(user).toBeDefined();
+      expect(mockQb.where).toHaveBeenCalledWith('user.verificationToken = :token', { token: '123456' });
+    });
+
+    it('findByResetPasswordToken should call query builder', async () => {
+      const mockQb: any = {
+        addSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue({ id: 1, resetPasswordToken: '654321' }),
+      };
+      mockRepository.createQueryBuilder.mockReturnValue(mockQb);
+
+      const user = await service.findByResetPasswordToken('654321');
+      expect(user).toBeDefined();
+      expect(mockQb.where).toHaveBeenCalledWith('user.resetPasswordToken = :token', { token: '654321' });
+    });
+
+    it('save should call userRepository.save', async () => {
+      const userToSave = { id: 1, email: 'test@example.com' } as User;
+      await service.save(userToSave);
+      expect(mockRepository.save).toHaveBeenCalledWith(userToSave);
+    });
+
+    it('findByGoogleId should call findOne', async () => {
+      mockRepository.findOne.mockResolvedValueOnce({ id: 1, googleId: 'g_123' });
+      const user = await service.findByGoogleId('g_123');
+      expect(user).toBeDefined();
+      expect(mockRepository.findOne).toHaveBeenCalledWith({ where: { googleId: 'g_123' } });
+    });
+
+    it('findOrCreateGoogleUser should create user if not found', async () => {
+      mockRepository.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+      const user = await service.findOrCreateGoogleUser({
+        googleId: 'g_123',
+        email: 'newgoogle@example.com',
+        fullName: 'Google User',
+      });
+      expect(user).toBeDefined();
+      expect(mockRepository.save).toHaveBeenCalled();
+    });
+  });
 });

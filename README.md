@@ -4,6 +4,20 @@ Hệ thống Backend RESTful API cho ứng dụng lưu trữ và chia sẻ file 
 
 ---
 
+## 📚 Tài liệu Đặc tả Hệ thống (System Specifications)
+
+Toàn bộ tài liệu phân tích thiết kế, đặc tả Use Case, sơ đồ hoạt động (Activity) và sơ đồ thực thể quan hệ (ERD) được lưu trữ đầy đủ trong thư mục [`docs/`](./docs/):
+
+* 📘 **Tài liệu đặc tả tổng hợp (SRS):** [**`docs/SYSTEM_SPECIFICATION.md`**](./docs/SYSTEM_SPECIFICATION.md)
+* 🛠️ **Tài liệu tổng hợp công nghệ:** [**`docs/TECH_STACK.md`**](./docs/TECH_STACK.md)
+* 📑 **Báo cáo phân tích bài toán & giải pháp AWS:** [`docs/Mo_ta_bai_toan_va_dich_vu_AWS.docx`](./docs/Mo_ta_bai_toan_va_dich_vu_AWS.docx)
+* 📐 **Danh mục sơ đồ đồ họa (Xem SVG & Sửa Draw.io):**
+  * **Sơ đồ Use Case:** [Ảnh SVG](./docs/use-case-diagram.svg) | [File Draw.io](./docs/use-case-diagram.drawio)
+  * **Sơ đồ Hoạt động (Activity - Upload):** [Ảnh SVG](./docs/activity-diagram-upload.svg) | [File Draw.io](./docs/activity-diagram.drawio)
+  * **Sơ đồ Thực thể Quan hệ (ERD):** [Ảnh SVG](./docs/erd-diagram.svg) | [File Draw.io](./docs/erd-diagram.drawio)
+
+---
+
 ## 1. Công nghệ & Thư viện sử dụng
 
 - **Framework**: NestJS 12 (Express, TypeScript ESM)
@@ -21,37 +35,30 @@ Hệ thống Backend RESTful API cho ứng dụng lưu trữ và chia sẻ file 
 
 ```text
 storage-service-api/
+├── docs/                             # Tài liệu đặc tả hệ thống (SRS, diagrams, draw.io, svg)
+│   ├── SYSTEM_SPECIFICATION.md       # Đặc tả tổng hợp (Kiến trúc, Use Case, Activity, ERD)
+│   ├── Mo_ta_bai_toan_va_dich_vu_AWS.docx # Báo cáo thiết kế giải pháp đám mây
+│   ├── use-case-diagram.svg / .drawio     # Sơ đồ Use Case
+│   ├── activity-diagram-upload.svg / .drawio # Sơ đồ Hoạt động Upload
+│   └── erd-diagram.svg / .drawio          # Sơ đồ Thực thể Quan hệ ERD
 ├── src/
-│   ├── main.ts                           # Khởi tạo NestJS, prefix /api, Swagger, Helmet, Validation
-│   ├── app.module.ts                     # Module gốc, cấu hình Config, TypeORM, Throttler, Interceptors
-│   ├── common/
-│   │   ├── decorators/                   # @CurrentUser, @Public, @Roles
-│   │   ├── enums/                        # FileVisibility, SharePermission, Role
-│   │   ├── exception-filters/            # AllExceptionsFilter (chuẩn hóa lỗi HTTP)
-│   │   ├── interceptors/                 # TransformInterceptor (StreamableFile aware), LoggingInterceptor
-│   │   ├── middleware/                   # RequestIdMiddleware
-│   │   └── utils/                        # hash.util.ts (bcrypt)
-│   ├── config/
-│   │   └── data-source.ts                # TypeORM DataSource cho CLI Migration
-│   ├── database/
-│   │   └── migrations/                   # Các file TypeORM migrations
-│   ├── storage/
-│   │   ├── interfaces/                   # StorageService interface & upload/download types
-│   │   ├── local-storage.service.ts      # Lưu trữ local an toàn, chống path traversal
-│   │   ├── s3-storage.service.ts         # Triển khai AWS S3 với @aws-sdk/client-s3 & presigner
-│   │   ├── storage.constants.ts          # STORAGE_SERVICE injection token
-│   │   └── storage.module.ts             # StorageModule xuất STORAGE_SERVICE theo driver (local/s3)
-│   ├── auth/                             # Đăng ký, đăng nhập, JWT, /api/auth/*
-│   ├── users/                            # Quản lý profile, tìm kiếm email, /api/users/*
-│   ├── files/                            # Upload, tải về, xem chi tiết, xoá, visibility, /api/files/*
-│   ├── file-shares/                      # Chia sẻ file qua email, phân quyền VIEW/DOWNLOAD, /api/files/:id/shares
-│   └── share-links/                      # Tạo public link với token ngẫu nhiên, /api/public/files/*
-├── test/
-│   └── app.e2e-spec.ts                   # 28 bài test E2E kiểm thử toàn bộ luồng nghiệp vụ
-├── compose.yaml                          # Docker Compose cho app & MySQL 8.4
-├── Dockerfile                            # Image build production
-├── .env.example                          # Mẫu cấu hình môi trường
-└── README.md                             # Tài liệu hướng dẫn
+│   ├── main.ts                       # Khởi tạo NestJS, prefix /api, Swagger, Helmet, Validation
+│   ├── app.module.ts                 # Module gốc, cấu hình Config, TypeORM, Throttler, Interceptors
+│   ├── common/                       # Enums, decorators, interceptors, filters, guards
+│   ├── config/                       # TypeORM DataSource cho CLI Migration
+│   ├── database/migrations/          # Các file TypeORM migrations
+│   ├── storage/                      # Strategy Pattern (LocalStorage & AWS S3Storage)
+│   ├── auth/                         # Đăng ký, đăng nhập, JWT, /api/auth/*
+│   ├── users/                        # Quản lý profile, tìm kiếm email, /api/users/*
+│   ├── folders/                      # Cây thư mục đa cấp & Breadcrumbs, /api/folders/*
+│   ├── files/                        # Upload, tải về, xem chi tiết, xoá, visibility, /api/files/*
+│   ├── file-shares/                  # Chia sẻ file qua email, phân quyền VIEW/DOWNLOAD
+│   └── share-links/                  # Tạo public link với token 64-hex ngẫu nhiên
+├── test/                             # 48 Unit tests & 28 E2E Integration tests
+├── compose.yaml                      # Docker Compose cho app & MySQL 8.4
+├── Dockerfile                        # Image build production
+├── .env.example                      # Mẫu cấu hình môi trường
+└── README.md                         # Tài liệu hướng dẫn
 ```
 
 ---
@@ -60,8 +67,11 @@ storage-service-api/
 
 ```mermaid
 erDiagram
-    USERS ||--o{ FILES : owns
+    USERS ||--o{ FOLDERS : "owns"
+    USERS ||--o{ FILES : "owns"
     USERS ||--o{ FILE_SHARES : "shared with"
+    FOLDERS ||--o{ FOLDERS : "parent of"
+    FOLDERS |o--o{ FILES : "contains"
     FILES ||--o{ FILE_SHARES : "has shares"
     FILES ||--o{ SHARE_LINKS : "has public links"
 
@@ -76,9 +86,19 @@ erDiagram
         datetime updated_at
     }
 
+    FOLDERS {
+        int id PK
+        int user_id FK
+        string name
+        int parent_id FK
+        datetime created_at
+        datetime updated_at
+    }
+
     FILES {
         int id PK
         int user_id FK
+        int folder_id FK
         string original_name
         string storage_key UK
         string mime_type
@@ -111,11 +131,18 @@ erDiagram
 
 ## 4. Danh sách API (Prefix `/api`)
 
-### 4.1. Authentication
+### 4.1. Authentication & Quản lý Tài khoản
 | Method | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | Public | Đăng ký tài khoản mới (`email`, `password`, `fullName`) |
-| `POST` | `/api/auth/login` | Public | Đăng nhập nhận JWT access token (`email`, `password`) |
+| `POST` | `/api/auth/send-verification-code` | Public | Gửi mã OTP xác thực email trước khi đăng ký (`email`) |
+| `POST` | `/api/auth/register` | Public | Đăng ký tài khoản mới (yêu cầu verify tài khoản trước khi đăng nhập) |
+| `POST` | `/api/auth/verify-account` | Public | Xác thực & kích hoạt tài khoản bằng mã OTP (`email`, `code`) |
+| `POST` | `/api/auth/verify-email` | Public | Alias xác thực tài khoản (`email`, `code`) |
+| `POST` | `/api/auth/resend-verification` | Public | Gửi lại mã xác thực tài khoản qua email (`email`) |
+| `POST` | `/api/auth/login` | Public | Đăng nhập nhận JWT (kiểm tra tài khoản đã xác thực) |
+| `POST` | `/api/auth/forgot-password` | Public | Yêu cầu mã lấy lại mật khẩu qua email (`email`) |
+| `POST` | `/api/auth/reset-password` | Public | Đặt lại mật khẩu mới bằng mã reset token/OTP (`token`, `newPassword`) |
+| `POST` | `/api/auth/change-password` | Bearer Token | Đổi mật khẩu tài khoản đang đăng nhập (`currentPassword`, `newPassword`) |
 | `GET` | `/api/auth/me` | Bearer Token | Lấy thông tin user đăng nhập hiện tại |
 
 ### 4.2. Users

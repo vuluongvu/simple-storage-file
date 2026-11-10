@@ -7,6 +7,7 @@ import Joi from 'joi';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { MailModule } from './mail/mail.module.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { StorageModule } from './storage/storage.module.js';
@@ -49,6 +50,17 @@ import { RequestMiddleware } from './common/middleware/request-id.middleware.js'
         AWS_BUCKET_NAME: Joi.string().allow('').optional(),
         AWS_ACCESS_KEY_ID: Joi.string().allow('').optional(),
         AWS_SECRET_ACCESS_KEY: Joi.string().allow('').optional(),
+        SMTP_HOST: Joi.string().allow('').optional(),
+        SMTP_PORT: Joi.number().optional().default(587),
+        SMTP_SECURE: Joi.boolean().optional().default(false),
+        SMTP_USER: Joi.string().allow('').optional(),
+        SMTP_PASSWORD: Joi.string().allow('').optional(),
+        SMTP_PASS: Joi.string().allow('').optional(),
+        MAIL_FROM: Joi.string().allow('').optional(),
+        GOOGLE_CLIENT_ID: Joi.string().allow('').optional(),
+        GOOGLE_CLIENT_SECRET: Joi.string().allow('').optional(),
+        GOOGLE_CALLBACK_URL: Joi.string().allow('').optional(),
+        FRONTEND_URL: Joi.string().allow('').optional().default('http://localhost:4200'),
       }),
     }),
 
@@ -75,6 +87,7 @@ import { RequestMiddleware } from './common/middleware/request-id.middleware.js'
       }),
     }),
 
+    MailModule,
     StorageModule,
     UsersModule,
     AuthModule,

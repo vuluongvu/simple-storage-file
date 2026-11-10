@@ -1,0 +1,214 @@
+<mxfile host="app.diagrams.net" modified="2026-11-09T16:45:00.000Z" agent="Mozilla/5.0" version="24.0.0">
+  <diagram id="activity-upload" name="So Do Hoat Dong - Upload File">
+    <mxGraphModel dx="1422" dy="834" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="1050" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- SWIMLANES CONTAINER -->
+        <mxCell id="pool_main" value="QUY TRÌNH TẢI LÊN TỆP TIN (UPLOAD FILE ACTIVITY)" style="shape=table;html=1;whiteSpace=wrap;startSize=35;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;fontSize=14;strokeColor=#455a64;strokeWidth=2;fillColor=#eceff1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1150" height="920" as="geometry" />
+        </mxCell>
+
+        <!-- SWIMLANE ROW -->
+        <mxCell id="row_lanes" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[];strokeColor=none;" vertex="1" parent="pool_main">
+          <mxGeometry y="35" width="1150" height="885" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 1: CLIENT -->
+        <mxCell id="lane_client" value="👤 Người dùng (Client / User)" style="shape=tableCell;html=1;whiteSpace=wrap;collapsible=0;container=1;dropTarget=0;fillColor=#fafafa;strokeColor=#cfd8dc;fontSize=12;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" vertex="1" parent="row_lanes">
+          <mxGeometry width="280" height="885" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 2: SERVER -->
+        <mxCell id="lane_server" value="⚙️ Backend NestJS (API &amp; Guards)" style="shape=tableCell;html=1;whiteSpace=wrap;collapsible=0;container=1;dropTarget=0;fillColor=#fafafa;strokeColor=#cfd8dc;fontSize=12;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" vertex="1" parent="row_lanes">
+          <mxGeometry x="280" width="320" height="885" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 3: STORAGE -->
+        <mxCell id="lane_storage" value="☁️ Dịch vụ Lưu trữ (AWS S3 / Local)" style="shape=tableCell;html=1;whiteSpace=wrap;collapsible=0;container=1;dropTarget=0;fillColor=#fafafa;strokeColor=#cfd8dc;fontSize=12;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" vertex="1" parent="row_lanes">
+          <mxGeometry x="600" width="280" height="885" as="geometry" />
+        </mxCell>
+
+        <!-- LANE 4: DATABASE -->
+        <mxCell id="lane_database" value="🗄️ Cơ sở dữ liệu (MySQL 8.4)" style="shape=tableCell;html=1;whiteSpace=wrap;collapsible=0;container=1;dropTarget=0;fillColor=#fafafa;strokeColor=#cfd8dc;fontSize=12;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" vertex="1" parent="row_lanes">
+          <mxGeometry x="880" width="270" height="885" as="geometry" />
+        </mxCell>
+
+        <!-- ================= NODES ================= -->
+        <!-- Start Node -->
+        <mxCell id="node_start" value="" style="ellipse;fillColor=#2e7d32;strokeColor=#1b5e20;" vertex="1" parent="1">
+          <mxGeometry x="165" y="110" width="26" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Action 1: Select file & folder -->
+        <mxCell id="act_select" value="Chọn tệp tin &amp; thư mục đích" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="85" y="170" width="185" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- Action 2: Send request -->
+        <mxCell id="act_send" value="Gửi POST /api/files/upload&#xa;(multipart/form-data + JWT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="240" width="195" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Decision 1: Check Auth -->
+        <mxCell id="dec_auth" value="Xác thực&#xa;JWT?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#fbc02d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="430" y="235" width="100" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Decision 2: Check Size -->
+        <mxCell id="dec_size" value="Dung lượng&#xa;≤ 50MB?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#fbc02d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="425" y="325" width="110" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Decision 3: Check Folder -->
+        <mxCell id="dec_folder" value="Thư mục&#xa;hợp lệ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#fbc02d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="430" y="415" width="100" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Action: Check DB folder -->
+        <mxCell id="act_db_folder" value="Kiểm tra folderId &amp;&#xa;quyền sở hữu của User" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7b1fa2;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="955" y="420" width="170" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Action: Gen UUID Key -->
+        <mxCell id="act_gen_key" value="Sinh UUID Storage Key&#xa;(vd: 123e4567-...uuid.pdf)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#388e3c;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="385" y="510" width="190" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Action: S3 PutObject -->
+        <mxCell id="act_s3_put" value="Truyền luồng ghi đối tượng&#xa;S3: PutObjectCommand" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#e65100;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="690" y="510" width="180" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Decision: S3 success? -->
+        <mxCell id="dec_s3" value="Ghi S3&#xa;thành công?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#fbc02d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="725" y="595" width="110" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Action: Save DB Meta -->
+        <mxCell id="act_db_save" value="Lưu bản ghi vào bảng files&#xa;(name, size, mime, storageKey)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7b1fa2;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="940" y="600" width="200" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Action: Error Filter -->
+        <mxCell id="act_err" value="Chuẩn hóa lỗi qua&#xa;AllExceptionsFilter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#c62828;strokeWidth=1.5;fontColor=#c62828;" vertex="1" parent="1">
+          <mxGeometry x="395" y="730" width="170" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Client: Error -->
+        <mxCell id="act_client_err" value="Nhận thông báo lỗi&#xa;(HTTP 4xx / 5xx)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#c62828;strokeWidth=1.5;fontColor=#c62828;" vertex="1" parent="1">
+          <mxGeometry x="90" y="730" width="175" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Client: Success -->
+        <mxCell id="act_client_ok" value="Nhận kết quả tải lên&#xa;(HTTP 201 Created)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;strokeWidth=1.5;fontColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="90" y="825" width="175" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- End Error -->
+        <mxCell id="end_err" value="" style="ellipse;shape=doubleEllipse;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="165" y="795" width="24" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- End Success -->
+        <mxCell id="end_ok" value="" style="ellipse;shape=doubleEllipse;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="165" y="895" width="24" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ================= EDGES ================= -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="node_start" target="act_select" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="act_select" target="act_send" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="act_send" target="dec_auth" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Auth fail -->
+        <mxCell id="e_auth_f" value="[Không]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c62828;fontColor=#c62828;" edge="1" source="dec_auth" target="act_err" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="263" />
+              <mxPoint x="560" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Auth ok -->
+        <mxCell id="e_auth_ok" value="[Hợp lệ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#2e7d32;fontColor=#2e7d32;" edge="1" source="dec_auth" target="dec_size" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Size fail -->
+        <mxCell id="e_size_f" value="[&gt; 50MB]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c62828;fontColor=#c62828;" edge="1" source="dec_size" target="act_err" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="353" />
+              <mxPoint x="560" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Size ok -->
+        <mxCell id="e_size_ok" value="[≤ 50MB]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#2e7d32;fontColor=#2e7d32;" edge="1" source="dec_size" target="dec_folder" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Folder query -->
+        <mxCell id="e_fld_q" value="[Nếu có folderId]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="dec_folder" target="act_db_folder" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_fld_ret" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="act_db_folder" target="dec_folder" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1040" y="485" />
+              <mxPoint x="500" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Folder fail -->
+        <mxCell id="e_fld_f" value="[Không tồn tại]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c62828;fontColor=#c62828;" edge="1" source="dec_folder" target="act_err" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="443" />
+              <mxPoint x="360" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Folder ok -->
+        <mxCell id="e_fld_ok" value="[Hợp lệ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#2e7d32;fontColor=#2e7d32;" edge="1" source="dec_folder" target="act_gen_key" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Gen Key -> S3 Put -->
+        <mxCell id="e_gen_s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="act_gen_key" target="act_s3_put" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- S3 Put -> Dec S3 -->
+        <mxCell id="e_s3_dec" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#37474f;" edge="1" source="act_s3_put" target="dec_s3" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- S3 fail -->
+        <mxCell id="e_s3_f" value="[Lỗi lưu trữ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c62828;fontColor=#c62828;" edge="1" source="dec_s3" target="act_err" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="623" />
+              <mxPoint x="640" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- S3 ok -> DB Save -->
+        <mxCell id="e_s3_ok" value="[Thành công]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#2e7d32;fontColor=#2e7d32;" edge="1" source="dec_s3" target="act_db_save" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- DB Save -> Client Success -->
+        <mxCell id="e_db_ok" value="[Đã lưu metadata]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#2e7d32;fontColor=#2e7d32;" edge="1" source="act_db_save" target="act_client_ok" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1040" y="848" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Error -> Client Error -->
+        <mxCell id="e_err_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c62828;" edge="1" source="act_err" target="act_client_err" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Client Error -> End Err -->
+        <mxCell id="e_end_err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c62828;" edge="1" source="act_client_err" target="end_err" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Client Ok -> End Ok -->
+        <mxCell id="e_end_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#2e7d32;" edge="1" source="act_client_ok" target="end_ok" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

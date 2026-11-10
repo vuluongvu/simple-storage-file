@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 980" width="1200" height="980" style="background-color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#37474f" />
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d32" />
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c62828" />
+    </marker>
+  </defs>
+
+  <style>
+    .title { font-size: 16px; font-weight: bold; fill: #1a237e; text-anchor: middle; letter-spacing: 0.5px; }
+    .lane-title { font-size: 13px; font-weight: bold; fill: #263238; text-anchor: middle; }
+    .node-text { font-size: 11.5px; fill: #212121; text-anchor: middle; dominant-baseline: middle; }
+    .node-text-bold { font-size: 11.5px; font-weight: bold; fill: #1a237e; text-anchor: middle; dominant-baseline: middle; }
+    .edge { stroke: #37474f; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    .edge-green { stroke: #2e7d32; stroke-width: 1.5; fill: none; marker-end: url(#arrow-green); }
+    .edge-red { stroke: #c62828; stroke-width: 1.5; fill: none; marker-end: url(#arrow-red); }
+    .guard { font-size: 10.5px; font-style: italic; font-weight: 600; text-anchor: middle; }
+  </style>
+
+  <!-- Main Title -->
+  <text x="600" y="32" class="title">SƠ ĐỒ HOẠT ĐỘNG: QUY TRÌNH TẢI LÊN TỆP TIN (UPLOAD FILE ACTIVITY DIAGRAM)</text>
+
+  <!-- ================= SWIMLANES ================= -->
+  <!-- Lane 1: Người dùng (x=40, width=270) -->
+  <rect x="40" y="55" width="270" height="900" fill="#fcfcfc" stroke="#b0bec5" stroke-width="1.5" />
+  <rect x="40" y="55" width="270" height="35" fill="#e3f2fd" stroke="#b0bec5" stroke-width="1.5" />
+  <text x="175" y="77" class="lane-title">👤 Người dùng (Client / User)</text>
+
+  <!-- Lane 2: Backend NestJS (x=310, width=320) -->
+  <rect x="310" y="55" width="320" height="900" fill="#fcfcfc" stroke="#b0bec5" stroke-width="1.5" />
+  <rect x="310" y="55" width="320" height="35" fill="#e8f5e9" stroke="#b0bec5" stroke-width="1.5" />
+  <text x="470" y="77" class="lane-title">⚙️ Backend API (NestJS Controllers &amp; Guards)</text>
+
+  <!-- Lane 3: AWS S3 Storage (x=630, width=280) -->
+  <rect x="630" y="55" width="280" height="900" fill="#fcfcfc" stroke="#b0bec5" stroke-width="1.5" />
+  <rect x="630" y="55" width="280" height="35" fill="#fff3e0" stroke="#b0bec5" stroke-width="1.5" />
+  <text x="770" y="77" class="lane-title">☁️ Dịch vụ Lưu trữ (AWS S3 / Local)</text>
+
+  <!-- Lane 4: MySQL Database (x=910, width=250) -->
+  <rect x="910" y="55" width="250" height="900" fill="#fcfcfc" stroke="#b0bec5" stroke-width="1.5" />
+  <rect x="910" y="55" width="250" height="35" fill="#f3e5f5" stroke="#b0bec5" stroke-width="1.5" />
+  <text x="1035" y="77" class="lane-title">🗄️ Cơ sở dữ liệu (MySQL 8.4)</text>
+
+  <!-- ================= NODES ================= -->
+  <!-- 1. Start Node -->
+  <circle cx="175" cy="120" r="12" fill="#2e7d32" stroke="#1b5e20" stroke-width="2" />
+  <text x="175" y="145" class="guard" fill="#2e7d32">Bắt đầu</text>
+
+  <!-- 2. Action: Select file & folder -->
+  <rect x="80" y="170" width="190" height="42" rx="8" ry="8" fill="#ffffff" stroke="#1976d2" stroke-width="1.5" />
+  <text x="175" y="191" class="node-text">Chọn tệp tin &amp; thư mục đích</text>
+
+  <!-- 3. Action: Send POST request -->
+  <rect x="75" y="240" width="200" height="46" rx="8" ry="8" fill="#ffffff" stroke="#1976d2" stroke-width="1.5" />
+  <text x="175" y="258" class="node-text">Gửi POST /api/files/upload</text>
+  <text x="175" y="274" class="node-text" fill="#555">(multipart/form-data + JWT)</text>
+
+  <!-- 4. Decision: Check JWT Auth -->
+  <polygon points="470,235 520,263 470,291 420,263" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5" />
+  <text x="470" y="263" class="node-text">Xác thực JWT?</text>
+
+  <!-- 5. Decision: Check file size <= 50MB -->
+  <polygon points="470,330 520,358 470,386 420,358" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5" />
+  <text x="470" y="358" class="node-text">Dung lượng ≤ 50MB?</text>
+
+  <!-- 6. Decision: Check target folder -->
+  <polygon points="470,425 525,455 470,485 415,455" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5" />
+  <text x="470" y="455" class="node-text">Thư mục hợp lệ?</text>
+
+  <!-- Query DB folder check -->
+  <rect x="940" y="435" width="190" height="42" rx="8" ry="8" fill="#ffffff" stroke="#7b1fa2" stroke-width="1.5" />
+  <text x="1035" y="456" class="node-text">Kiểm tra folderId &amp; quyền sở hữu</text>
+
+  <!-- 7. Action: Generate UUID storageKey -->
+  <rect x="365" y="525" width="210" height="44" rx="8" ry="8" fill="#ffffff" stroke="#388e3c" stroke-width="1.5" />
+  <text x="470" y="542" class="node-text">Sinh UUID Storage Key duy nhất</text>
+  <text x="470" y="558" class="node-text" fill="#666">(vd: 123e4567-...uuid.pdf)</text>
+
+  <!-- 8. Action: Upload to S3 -->
+  <rect x="665" y="525" width="210" height="44" rx="8" ry="8" fill="#ffffff" stroke="#e65100" stroke-width="1.5" />
+  <text x="770" y="542" class="node-text">Truyền luồng ghi đối tượng</text>
+  <text x="770" y="558" class="node-text" fill="#e65100">S3: PutObjectCommand</text>
+
+  <!-- 9. Decision: S3 success? -->
+  <polygon points="770,610 820,638 770,666 720,638" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5" />
+  <text x="770" y="638" class="node-text">Ghi S3 thành công?</text>
+
+  <!-- 10. Action: Save File Metadata in DB -->
+  <rect x="935" y="615" width="200" height="46" rx="8" ry="8" fill="#ffffff" stroke="#7b1fa2" stroke-width="1.5" />
+  <text x="1035" y="633" class="node-text">Lưu bản ghi vào bảng files</text>
+  <text x="1035" y="649" class="node-text" fill="#555">(name, size, mime, storageKey)</text>
+
+  <!-- 11. Error handling -->
+  <rect x="375" y="740" width="190" height="42" rx="8" ry="8" fill="#ffebee" stroke="#c62828" stroke-width="1.5" />
+  <text x="470" y="761" class="node-text" fill="#c62828">Bắt lỗi qua AllExceptionsFilter</text>
+
+  <!-- 12. Client responses -->
+  <!-- Error response -->
+  <rect x="80" y="740" width="190" height="42" rx="8" ry="8" fill="#ffebee" stroke="#c62828" stroke-width="1.5" />
+  <text x="175" y="761" class="node-text" fill="#c62828">Nhận mã lỗi HTTP 4xx / 5xx</text>
+
+  <!-- Success response -->
+  <rect x="80" y="830" width="190" height="42" rx="8" ry="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" />
+  <text x="175" y="851" class="node-text" fill="#2e7d32">Nhận kết quả HTTP 201 Created</text>
+
+  <!-- End Nodes -->
+  <!-- End Error -->
+  <circle cx="175" cy="805" r="10" fill="#ffffff" stroke="#c62828" stroke-width="2" />
+  <circle cx="175" cy="805" r="6" fill="#c62828" />
+
+  <!-- End Success -->
+  <circle cx="175" cy="915" r="10" fill="#ffffff" stroke="#2e7d32" stroke-width="2" />
+  <circle cx="175" cy="915" r="6" fill="#2e7d32" />
+
+  <!-- ================= EDGES & FLOW ================= -->
+  <!-- Start -> Select -> Send -->
+  <line x1="175" y1="132" x2="175" y2="170" class="edge" />
+  <line x1="175" y1="212" x2="175" y2="240" class="edge" />
+
+  <!-- Send -> AuthCheck -->
+  <line x1="275" y1="263" x2="420" y2="263" class="edge" />
+
+  <!-- AuthCheck -> Fail -> Error -->
+  <path d="M 520 263 L 590 263 L 590 761 L 565 761" class="edge-red" />
+  <text x="545" y="255" class="guard" fill="#c62828">[Không]</text>
+
+  <!-- AuthCheck -> Pass -> SizeCheck -->
+  <line x1="470" y1="291" x2="470" y2="330" class="edge-green" />
+  <text x="485" y="310" class="guard" fill="#2e7d32">[Hợp lệ]</text>
+
+  <!-- SizeCheck -> Fail -> Error -->
+  <path d="M 520 358 L 590 358" class="edge-red" style="marker-end:none;" />
+  <text x="545" y="350" class="guard" fill="#c62828">[> 50MB]</text>
+
+  <!-- SizeCheck -> Pass -> FolderCheck -->
+  <line x1="470" y1="386" x2="470" y2="425" class="edge-green" />
+  <text x="485" y="405" class="guard" fill="#2e7d32">[≤ 50MB]</text>
+
+  <!-- FolderCheck -> DB Query -->
+  <line x1="525" y1="455" x2="940" y2="455" class="edge" />
+  <text x="730" y="445" class="guard" fill="#555">[Nếu có folderId]</text>
+
+  <!-- DB Query -> FolderCheck (return) -->
+  <path d="M 1035 477 L 1035 500 L 495 500 L 495 480" class="edge" />
+
+  <!-- FolderCheck -> Fail -> Error -->
+  <path d="M 415 455 L 340 455 L 340 761 L 375 761" class="edge-red" />
+  <text x="375" y="445" class="guard" fill="#c62828">[Không tồn tại]</text>
+
+  <!-- FolderCheck -> Pass -> GenUUID -->
+  <line x1="470" y1="485" x2="470" y2="525" class="edge-green" />
+  <text x="485" y="505" class="guard" fill="#2e7d32">[Hợp lệ]</text>
+
+  <!-- GenUUID -> SaveS3 -->
+  <line x1="575" y1="547" x2="665" y2="547" class="edge" />
+
+  <!-- SaveS3 -> Decision S3 -->
+  <line x1="770" y1="569" x2="770" y2="610" class="edge" />
+
+  <!-- Decision S3 -> Fail -> Error -->
+  <path d="M 720 638 L 610 638 L 610 761 L 565 761" class="edge-red" />
+  <text x="660" y="630" class="guard" fill="#c62828">[Lỗi S3]</text>
+
+  <!-- Decision S3 -> Pass -> Save DB -->
+  <line x1="820" y1="638" x2="935" y2="638" class="edge-green" />
+  <text x="870" y="630" class="guard" fill="#2e7d32">[Thành công]</text>
+
+  <!-- Save DB -> Client Success -->
+  <path d="M 1035 661 L 1035 851 L 270 851" class="edge-green" />
+  <text x="640" y="843" class="guard" fill="#2e7d32">[Bản ghi đã tạo]</text>
+
+  <!-- Error -> Client Error -->
+  <line x1="375" y1="761" x2="270" y2="761" class="edge-red" />
+
+  <!-- Client Error -> End Error -->
+  <line x1="175" y1="782" x2="175" y2="795" class="edge" />
+
+  <!-- Client Success -> End Success -->
+  <line x1="175" y1="872" x2="175" y2="905" class="edge" />
+
+</svg>

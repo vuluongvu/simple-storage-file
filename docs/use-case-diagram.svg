@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1020" width="1300" height="1020" style="background-color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <!-- Generalization Arrow (Hollow Triangle) -->
+    <marker id="genArrow" markerWidth="14" markerHeight="14" refX="14" refY="7" orient="auto">
+      <polygon points="0 0, 14 7, 0 14" fill="#ffffff" stroke="#37474f" stroke-width="1.8" />
+    </marker>
+  </defs>
+
+  <style>
+    .sys-title { font-size: 16px; font-weight: bold; fill: #1a237e; letter-spacing: 0.5px; text-anchor: middle; }
+    .actor-name { font-size: 13px; font-weight: bold; fill: #111111; text-anchor: middle; }
+    .actor-role { font-size: 11px; fill: #555555; text-anchor: middle; font-style: italic; }
+    .uc-text { font-size: 12px; fill: #212121; text-anchor: middle; dominant-baseline: middle; }
+    .assoc-line { stroke: #546e7a; stroke-width: 1.4; fill: none; }
+    .gen-line { stroke: #37474f; stroke-width: 1.6; fill: none; marker-end: url(#genArrow); }
+  </style>
+
+  <!-- ================= SYSTEM BOUNDARY ================= -->
+  <!-- Khung ranh giới hệ thống rộng rãi, đỉnh đặt ở y=160 để chừa không gian thoáng cho Thành viên -->
+  <rect x="210" y="160" width="880" height="830" rx="8" ry="8" fill="#fafafa" stroke="#455a64" stroke-width="2" />
+  
+  <!-- Tiêu đề hệ thống đặt trang nhã bên trong khung, không dùng thanh màu chắn đường nối -->
+  <text x="650" y="195" class="sys-title">HỆ THỐNG LƯU TRỮ VÀ CHIA SẺ TỆP TIN (STORAGE SERVICE API)</text>
+  <line x1="250" y1="210" x2="1050" y2="210" stroke="#b0bec5" stroke-width="1" stroke-dasharray="4" />
+
+  <!-- ================= ACTORS ================= -->
+  <!-- 1. Tác nhân cơ sở (Đỉnh): Thành viên (x=650, y=40) -->
+  <g id="actor_user">
+    <circle cx="650" cy="40" r="13" fill="#bbdefb" stroke="#1976d2" stroke-width="2" />
+    <line x1="650" y1="53" x2="650" y2="82" stroke="#1976d2" stroke-width="2" />
+    <line x1="630" y1="63" x2="670" y2="63" stroke="#1976d2" stroke-width="2" />
+    <line x1="650" y1="82" x2="635" y2="108" stroke="#1976d2" stroke-width="2" />
+    <line x1="650" y1="82" x2="665" y2="108" stroke="#1976d2" stroke-width="2" />
+    <text x="650" y="128" class="actor-name">Thành viên</text>
+    <text x="650" y="142" class="actor-role">(Registered User)</text>
+  </g>
+
+  <!-- 2. Khách vãng lai (Trái Trên): x=90, y=290 -->
+  <g id="actor_guest">
+    <circle cx="90" cy="290" r="13" fill="#fff9c4" stroke="#fbc02d" stroke-width="2" />
+    <line x1="90" y1="303" x2="90" y2="332" stroke="#fbc02d" stroke-width="2" />
+    <line x1="70" y1="313" x2="110" y2="313" stroke="#fbc02d" stroke-width="2" />
+    <line x1="90" y1="332" x2="75" y2="358" stroke="#fbc02d" stroke-width="2" />
+    <line x1="90" y1="332" x2="105" y2="358" stroke="#fbc02d" stroke-width="2" />
+    <text x="90" y="378" class="actor-name">Khách vãng lai</text>
+    <text x="90" y="392" class="actor-role">(Guest)</text>
+  </g>
+
+  <!-- 3. Chủ sở hữu tệp (Trái Dưới): x=90, y=600 -->
+  <g id="actor_owner">
+    <circle cx="90" cy="600" r="13" fill="#c8e6c9" stroke="#388e3c" stroke-width="2" />
+    <line x1="90" y1="613" x2="90" y2="642" stroke="#388e3c" stroke-width="2" />
+    <line x1="70" y1="623" x2="110" y2="623" stroke="#388e3c" stroke-width="2" />
+    <line x1="90" y1="642" x2="75" y2="668" stroke="#388e3c" stroke-width="2" />
+    <line x1="90" y1="642" x2="105" y2="668" stroke="#388e3c" stroke-width="2" />
+    <text x="90" y="688" class="actor-name">Chủ sở hữu tệp</text>
+    <text x="90" y="702" class="actor-role">(File Owner)</text>
+  </g>
+
+  <!-- 4. Người nhận chia sẻ (Phải Trên): x=1210, y=410 -->
+  <g id="actor_shared">
+    <circle cx="1210" cy="410" r="13" fill="#e1bee7" stroke="#8e24aa" stroke-width="2" />
+    <line x1="1210" y1="423" x2="1210" y2="452" stroke="#8e24aa" stroke-width="2" />
+    <line x1="1190" y1="433" x2="1230" y2="433" stroke="#8e24aa" stroke-width="2" />
+    <line x1="1210" y1="452" x2="1195" y2="478" stroke="#8e24aa" stroke-width="2" />
+    <line x1="1210" y1="452" x2="1225" y2="478" stroke="#8e24aa" stroke-width="2" />
+    <text x="1210" y="498" class="actor-name">Người nhận share</text>
+    <text x="1210" y="512" class="actor-role">(Shared User)</text>
+  </g>
+
+  <!-- 5. Quản trị viên (Phải Dưới): x=1210, y=780 -->
+  <g id="actor_admin">
+    <circle cx="1210" cy="780" r="13" fill="#ffcdd2" stroke="#d32f2f" stroke-width="2" />
+    <line x1="1210" y1="793" x2="1210" y2="822" stroke="#d32f2f" stroke-width="2" />
+    <line x1="1190" y1="803" x2="1230" y2="803" stroke="#d32f2f" stroke-width="2" />
+    <line x1="1210" y1="822" x2="1195" y2="848" stroke="#d32f2f" stroke-width="2" />
+    <line x1="1210" y1="822" x2="1225" y2="848" stroke="#d32f2f" stroke-width="2" />
+    <text x="1210" y="868" class="actor-name">Quản trị viên</text>
+    <text x="1210" y="882" class="actor-role">(Administrator)</text>
+  </g>
+
+  <!-- ================= QUAN HỆ KẾ THỪA (ĐI VIỀN NGOÀI) ================= -->
+  <!-- Owner kế thừa Thành viên (Đi vòng bên ngoài góc trái) -->
+  <path d="M 45 590 L 45 70 L 605 70" class="gen-line" />
+
+  <!-- Shared User kế thừa Thành viên (Đi vòng bên ngoài góc phải) -->
+  <path d="M 1255 400 L 1255 70 L 695 70" class="gen-line" />
+
+  <!-- Admin kế thừa Thành viên (Nối thẳng lên trục bên phải) -->
+  <path d="M 1255 770 L 1255 400" class="gen-line" style="marker-end: none;" />
+
+  <!-- ================= USE CASES ================= -->
+  <!-- 1. Hàng trên: 3 chức năng dùng chung của Thành viên -->
+  <g id="uc_login">
+    <ellipse cx="380" cy="245" rx="80" ry="21" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.3" />
+    <text x="380" y="245" class="uc-text">Đăng nhập</text>
+  </g>
+  <g id="uc_profile">
+    <ellipse cx="650" cy="245" rx="95" ry="21" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.3" />
+    <text x="650" y="245" class="uc-text">Quản lý hồ sơ cá nhân</text>
+  </g>
+  <g id="uc_search">
+    <ellipse cx="910" cy="245" rx="100" ry="21" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.3" />
+    <text x="910" y="245" class="uc-text">Tìm người dùng qua Email</text>
+  </g>
+
+  <!-- 2. Cột Trái: Khách vãng lai -->
+  <g id="uc_register">
+    <ellipse cx="400" cy="320" rx="90" ry="21" fill="#fffde7" stroke="#fbc02d" stroke-width="1.3" />
+    <text x="400" y="320" class="uc-text">Đăng ký tài khoản</text>
+  </g>
+  <g id="uc_public_access">
+    <ellipse cx="400" cy="380" rx="125" ry="22" fill="#fffde7" stroke="#fbc02d" stroke-width="1.3" />
+    <text x="400" y="380" class="uc-text">Xem &amp; Tải qua Link công khai</text>
+  </g>
+
+  <!-- 3. Cột Trái: Chủ sở hữu tệp (Toàn bộ thao tác quản lý) -->
+  <g id="uc_upload">
+    <ellipse cx="400" cy="455" rx="105" ry="21" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="455" class="uc-text">Tải lên tệp tin (Max 50MB)</text>
+  </g>
+  <g id="uc_folder">
+    <ellipse cx="400" cy="520" rx="115" ry="22" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="520" class="uc-text">Quản lý thư mục (Tạo, Đổi tên, Xóa)</text>
+  </g>
+  <g id="uc_list">
+    <ellipse cx="400" cy="585" rx="105" ry="21" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="585" class="uc-text">Tra cứu &amp; Lọc tệp cá nhân</text>
+  </g>
+  <g id="uc_organize">
+    <ellipse cx="400" cy="650" rx="115" ry="22" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="650" class="uc-text">Chuyển thư mục &amp; Đổi hiển thị</text>
+  </g>
+  <g id="uc_share_email">
+    <ellipse cx="400" cy="715" rx="105" ry="21" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="715" class="uc-text">Chia sẻ tệp qua Email</text>
+  </g>
+  <g id="uc_public_link">
+    <ellipse cx="400" cy="780" rx="110" ry="21" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="780" class="uc-text">Quản lý Public Share Link</text>
+  </g>
+  <g id="uc_delete">
+    <ellipse cx="400" cy="845" rx="85" ry="21" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.3" />
+    <text x="400" y="845" class="uc-text">Xóa tệp tin</text>
+  </g>
+
+  <!-- 4. Cột Phải: Người nhận chia sẻ (Xem trước, Tải file & Xem danh sách) -->
+  <g id="uc_preview">
+    <ellipse cx="880" cy="350" rx="105" ry="22" fill="#f5f5f5" stroke="#616161" stroke-width="1.3" />
+    <text x="880" y="350" class="uc-text">Xem trước tệp (Preview)</text>
+  </g>
+  <g id="uc_download">
+    <ellipse cx="880" cy="420" rx="100" ry="22" fill="#f5f5f5" stroke="#616161" stroke-width="1.3" />
+    <text x="880" y="420" class="uc-text">Tải xuống tệp tin (Download)</text>
+  </g>
+  <g id="uc_shared_with_me">
+    <ellipse cx="880" cy="495" rx="120" ry="23" fill="#f3e5f5" stroke="#8e24aa" stroke-width="1.3" />
+    <text x="880" y="495" class="uc-text">Xem tệp được chia sẻ với tôi</text>
+  </g>
+
+  <!-- 5. Cột Phải: Quản trị viên -->
+  <g id="uc_admin_users">
+    <ellipse cx="880" cy="760" rx="115" ry="22" fill="#ffebee" stroke="#d32f2f" stroke-width="1.3" />
+    <text x="880" y="760" class="uc-text">Quản lý tài khoản người dùng</text>
+  </g>
+  <g id="uc_admin_stats">
+    <ellipse cx="880" cy="830" rx="125" ry="23" fill="#ffebee" stroke="#d32f2f" stroke-width="1.3" />
+    <text x="880" y="830" class="uc-text">Xem báo cáo &amp; Giám sát dung lượng</text>
+  </g>
+
+  <!-- ================= ĐƯỜNG LIÊN KẾT (ASSOCIATION LINES) ================= -->
+  <!-- 1. Từ Thành viên xuống 3 chức năng chung (hoàn toàn thoáng, không bị cắt) -->
+  <line x1="650" y1="108" x2="380" y2="224" class="assoc-line" />
+  <line x1="650" y1="108" x2="650" y2="224" class="assoc-line" />
+  <line x1="650" y1="108" x2="910" y2="224" class="assoc-line" />
+
+  <!-- 2. Từ Khách vãng lai -->
+  <line x1="120" y1="315" x2="310" y2="320" class="assoc-line" />
+  <line x1="120" y1="330" x2="275" y2="380" class="assoc-line" />
+
+  <!-- 3. Từ Chủ sở hữu tệp (Đi thẳng ngang vào Cột Trái, không có nét chéo lạ) -->
+  <line x1="120" y1="615" x2="295" y2="455" class="assoc-line" />
+  <line x1="120" y1="620" x2="285" y2="520" class="assoc-line" />
+  <line x1="120" y1="630" x2="295" y2="585" class="assoc-line" />
+  <line x1="120" y1="640" x2="285" y2="650" class="assoc-line" />
+  <line x1="120" y1="645" x2="295" y2="715" class="assoc-line" />
+  <line x1="120" y1="650" x2="290" y2="780" class="assoc-line" />
+  <line x1="120" y1="655" x2="315" y2="845" class="assoc-line" />
+
+  <!-- 4. Từ Người nhận chia sẻ (Vào 3 Use Case Xem/Tải/Danh sách) -->
+  <line x1="1180" y1="435" x2="985" y2="350" class="assoc-line" />
+  <line x1="1180" y1="445" x2="980" y2="420" class="assoc-line" />
+  <line x1="1180" y1="455" x2="1000" y2="495" class="assoc-line" />
+
+  <!-- 5. Từ Quản trị viên (Vào 2 Use Case Quản trị) -->
+  <line x1="1180" y1="805" x2="995" y2="760" class="assoc-line" />
+  <line x1="1180" y1="820" x2="1005" y2="830" class="assoc-line" />
+
+</svg>

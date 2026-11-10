@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 900" width="1300" height="900" style="background-color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <!-- Crow's foot markers -->
+    <marker id="crow-one" markerWidth="14" markerHeight="14" refX="1" refY="7" orient="auto">
+      <line x1="6" y1="1" x2="6" y2="13" stroke="#37474f" stroke-width="1.8" />
+      <line x1="11" y1="1" x2="11" y2="13" stroke="#37474f" stroke-width="1.8" />
+    </marker>
+    <marker id="crow-many" markerWidth="16" markerHeight="14" refX="15" refY="7" orient="auto">
+      <path d="M 15 1 L 1 7 L 15 13" fill="none" stroke="#37474f" stroke-width="1.8" />
+      <line x1="8" y1="1" x2="8" y2="13" stroke="#37474f" stroke-width="1.8" />
+    </marker>
+  </defs>
+
+  <style>
+    .title { font-size: 17px; font-weight: bold; fill: #1a237e; letter-spacing: 0.5px; text-anchor: middle; }
+    .table-header { font-size: 13px; font-weight: bold; fill: #ffffff; text-anchor: middle; dominant-baseline: middle; }
+    .col-pk { font-size: 11px; font-weight: bold; fill: #d32f2f; }
+    .col-fk { font-size: 11px; font-weight: bold; fill: #1976d2; }
+    .col-name { font-size: 11px; fill: #212121; }
+    .col-type { font-size: 10.5px; fill: #546e7a; font-family: 'Consolas', monospace; }
+    .rel-line { stroke: #37474f; stroke-width: 1.5; fill: none; }
+    .rel-label { font-size: 11px; fill: #37474f; font-style: italic; font-weight: 600; text-anchor: middle; }
+  </style>
+
+  <text x="650" y="32" class="title">SƠ ĐỒ THỰC THỂ QUAN HỆ (ENTITY-RELATIONSHIP DIAGRAM - ERD)</text>
+  <text x="650" y="52" style="font-size: 12px; fill: #546e7a; text-anchor: middle;">Simple File Storage API • MySQL 8.4 Database Schema</text>
+
+  <!-- ================= TABLE: USERS ================= -->
+  <!-- Pos: x=60, y=80, width=280, height=270 -->
+  <g id="table_users">
+    <rect x="60" y="80" width="280" height="270" rx="6" ry="6" fill="#ffffff" stroke="#1976d2" stroke-width="2" />
+    <rect x="60" y="80" width="280" height="32" rx="6" ry="6" fill="#1976d2" />
+    <rect x="60" y="105" width="280" height="7" fill="#1976d2" />
+    <text x="200" y="96" class="table-header">USERS (Người dùng)</text>
+
+    <!-- Cols -->
+    <text x="75" y="130" class="col-pk">PK</text><text x="105" y="130" class="col-name">id</text><text x="225" y="130" class="col-type">INT AUTO_INC</text>
+    <line x1="60" y1="140" x2="340" y2="140" stroke="#e0e0e0" />
+
+    <text x="75" y="158" class="col-pk">UK</text><text x="105" y="158" class="col-name">email</text><text x="225" y="158" class="col-type">VARCHAR(255)</text>
+    <line x1="60" y1="168" x2="340" y2="168" stroke="#e0e0e0" />
+
+    <text x="105" y="186" class="col-name">password</text><text x="225" y="186" class="col-type">VARCHAR(255)</text>
+    <line x1="60" y1="196" x2="340" y2="196" stroke="#e0e0e0" />
+
+    <text x="105" y="214" class="col-name">full_name</text><text x="225" y="214" class="col-type">VARCHAR(255) NULL</text>
+    <line x1="60" y1="224" x2="340" y2="224" stroke="#e0e0e0" />
+
+    <text x="75" y="242" class="col-pk">UK</text><text x="105" y="242" class="col-name">username</text><text x="225" y="242" class="col-type">VARCHAR(255) NULL</text>
+    <line x1="60" y1="252" x2="340" y2="252" stroke="#e0e0e0" />
+
+    <text x="105" y="270" class="col-name">role</text><text x="225" y="270" class="col-type">ENUM(USER,ADMIN)</text>
+    <line x1="60" y1="280" x2="340" y2="280" stroke="#e0e0e0" />
+
+    <text x="105" y="298" class="col-name">created_at</text><text x="225" y="298" class="col-type">DATETIME</text>
+    <line x1="60" y1="308" x2="340" y2="308" stroke="#e0e0e0" />
+
+    <text x="105" y="326" class="col-name">updated_at</text><text x="225" y="326" class="col-type">DATETIME</text>
+  </g>
+
+  <!-- ================= TABLE: FOLDERS ================= -->
+  <!-- Pos: x=60, y=490, width=280, height=220 -->
+  <g id="table_folders">
+    <rect x="60" y="490" width="280" height="220" rx="6" ry="6" fill="#ffffff" stroke="#388e3c" stroke-width="2" />
+    <rect x="60" y="490" width="280" height="32" rx="6" ry="6" fill="#388e3c" />
+    <rect x="60" y="515" width="280" height="7" fill="#388e3c" />
+    <text x="200" y="506" class="table-header">FOLDERS (Thư mục)</text>
+
+    <!-- Cols -->
+    <text x="75" y="540" class="col-pk">PK</text><text x="105" y="540" class="col-name">id</text><text x="225" y="540" class="col-type">INT AUTO_INC</text>
+    <line x1="60" y1="550" x2="340" y2="550" stroke="#e0e0e0" />
+
+    <text x="75" y="568" class="col-fk">FK</text><text x="105" y="568" class="col-name">user_id</text><text x="225" y="568" class="col-type">INT NOT NULL</text>
+    <line x1="60" y1="578" x2="340" y2="578" stroke="#e0e0e0" />
+
+    <text x="105" y="596" class="col-name">name</text><text x="225" y="596" class="col-type">VARCHAR(255)</text>
+    <line x1="60" y1="606" x2="340" y2="606" stroke="#e0e0e0" />
+
+    <text x="75" y="624" class="col-fk">FK</text><text x="105" y="624" class="col-name">parent_id</text><text x="225" y="624" class="col-type">INT NULL</text>
+    <line x1="60" y1="634" x2="340" y2="634" stroke="#e0e0e0" />
+
+    <text x="105" y="652" class="col-name">created_at</text><text x="225" y="652" class="col-type">DATETIME(6)</text>
+    <line x1="60" y1="662" x2="340" y2="662" stroke="#e0e0e0" />
+
+    <text x="105" y="680" class="col-name">updated_at</text><text x="225" y="680" class="col-type">DATETIME(6)</text>
+  </g>
+
+  <!-- ================= TABLE: FILES ================= -->
+  <!-- Pos: x=500, y=140, width=320, height=330 -->
+  <g id="table_files">
+    <rect x="500" y="140" width="320" height="330" rx="6" ry="6" fill="#ffffff" stroke="#d32f2f" stroke-width="2" />
+    <rect x="500" y="140" width="320" height="32" rx="6" ry="6" fill="#d32f2f" />
+    <rect x="500" y="165" width="320" height="7" fill="#d32f2f" />
+    <text x="660" y="156" class="table-header">FILES (Tệp tin)</text>
+
+    <!-- Cols -->
+    <text x="515" y="190" class="col-pk">PK</text><text x="545" y="190" class="col-name">id</text><text x="685" y="190" class="col-type">INT AUTO_INC</text>
+    <line x1="500" y1="200" x2="820" y2="200" stroke="#e0e0e0" />
+
+    <text x="515" y="218" class="col-fk">FK</text><text x="545" y="218" class="col-name">user_id</text><text x="685" y="218" class="col-type">INT NOT NULL</text>
+    <line x1="500" y1="228" x2="820" y2="228" stroke="#e0e0e0" />
+
+    <text x="515" y="246" class="col-fk">FK</text><text x="545" y="246" class="col-name">folder_id</text><text x="685" y="246" class="col-type">INT NULL</text>
+    <line x1="500" y1="256" x2="820" y2="256" stroke="#e0e0e0" />
+
+    <text x="545" y="274" class="col-name">original_name</text><text x="685" y="274" class="col-type">VARCHAR(255)</text>
+    <line x1="500" y1="284" x2="820" y2="284" stroke="#e0e0e0" />
+
+    <text x="515" y="302" class="col-pk">UK</text><text x="545" y="302" class="col-name">storage_key</text><text x="685" y="302" class="col-type">VARCHAR(255) UK</text>
+    <line x1="500" y1="312" x2="820" y2="312" stroke="#e0e0e0" />
+
+    <text x="545" y="330" class="col-name">mime_type</text><text x="685" y="330" class="col-type">VARCHAR(255)</text>
+    <line x1="500" y1="340" x2="820" y2="340" stroke="#e0e0e0" />
+
+    <text x="545" y="358" class="col-name">size</text><text x="685" y="358" class="col-type">BIGINT</text>
+    <line x1="500" y1="368" x2="820" y2="368" stroke="#e0e0e0" />
+
+    <text x="545" y="386" class="col-name">visibility</text><text x="685" y="386" class="col-type">ENUM(PRIV,SHAR,PUB)</text>
+    <line x1="500" y1="396" x2="820" y2="396" stroke="#e0e0e0" />
+
+    <text x="545" y="414" class="col-name">created_at</text><text x="685" y="414" class="col-type">DATETIME</text>
+    <line x1="500" y1="424" x2="820" y2="424" stroke="#e0e0e0" />
+
+    <text x="545" y="442" class="col-name">updated_at</text><text x="685" y="442" class="col-type">DATETIME</text>
+  </g>
+
+  <!-- ================= TABLE: FILE_SHARES ================= -->
+  <!-- Pos: x=940, y=80, width=300, height=250 -->
+  <g id="table_file_shares">
+    <rect x="940" y="80" width="300" height="250" rx="6" ry="6" fill="#ffffff" stroke="#8e24aa" stroke-width="2" />
+    <rect x="940" y="80" width="300" height="32" rx="6" ry="6" fill="#8e24aa" />
+    <rect x="940" y="105" width="300" height="7" fill="#8e24aa" />
+    <text x="1090" y="96" class="table-header">FILE_SHARES (Chia sẻ nội bộ)</text>
+
+    <!-- Cols -->
+    <text x="955" y="130" class="col-pk">PK</text><text x="985" y="130" class="col-name">id</text><text x="1135" y="130" class="col-type">INT AUTO_INC</text>
+    <line x1="940" y1="140" x2="1240" y2="140" stroke="#e0e0e0" />
+
+    <text x="955" y="158" class="col-fk">FK</text><text x="985" y="158" class="col-name">file_id</text><text x="1135" y="158" class="col-type">INT NOT NULL</text>
+    <line x1="940" y1="168" x2="1240" y2="168" stroke="#e0e0e0" />
+
+    <text x="955" y="186" class="col-fk">FK</text><text x="985" y="186" class="col-name">shared_with_user_id</text><text x="1135" y="186" class="col-type">INT NOT NULL</text>
+    <line x1="940" y1="196" x2="1240" y2="196" stroke="#e0e0e0" />
+
+    <text x="985" y="214" class="col-name">permission</text><text x="1135" y="214" class="col-type">ENUM(VIEW,DOWN)</text>
+    <line x1="940" y1="224" x2="1240" y2="224" stroke="#e0e0e0" />
+
+    <text x="985" y="242" class="col-name">created_at</text><text x="1135" y="242" class="col-type">DATETIME</text>
+    <line x1="940" y1="252" x2="1240" y2="252" stroke="#e0e0e0" />
+
+    <text x="985" y="270" class="col-name">updated_at</text><text x="1135" y="270" class="col-type">DATETIME</text>
+    <line x1="940" y1="280" x2="1240" y2="280" stroke="#e0e0e0" />
+
+    <text x="955" y="300" style="font-size:10px; font-style:italic; fill:#7b1fa2;">UNIQUE(file_id, shared_with_user_id)</text>
+  </g>
+
+  <!-- ================= TABLE: SHARE_LINKS ================= -->
+  <!-- Pos: x=940, y=490, width=300, height=220 -->
+  <g id="table_share_links">
+    <rect x="940" y="490" width="300" height="220" rx="6" ry="6" fill="#ffffff" stroke="#f57c00" stroke-width="2" />
+    <rect x="940" y="490" width="300" height="32" rx="6" ry="6" fill="#f57c00" />
+    <rect x="940" y="515" width="300" height="7" fill="#f57c00" />
+    <text x="1090" y="506" class="table-header">SHARE_LINKS (Link công khai)</text>
+
+    <!-- Cols -->
+    <text x="955" y="540" class="col-pk">PK</text><text x="985" y="540" class="col-name">id</text><text x="1135" y="540" class="col-type">INT AUTO_INC</text>
+    <line x1="940" y1="550" x2="1240" y2="550" stroke="#e0e0e0" />
+
+    <text x="955" y="568" class="col-fk">FK</text><text x="985" y="568" class="col-name">file_id</text><text x="1135" y="568" class="col-type">INT NOT NULL</text>
+    <line x1="940" y1="578" x2="1240" y2="578" stroke="#e0e0e0" />
+
+    <text x="955" y="596" class="col-pk">UK</text><text x="985" y="596" class="col-name">token</text><text x="1135" y="596" class="col-type">VARCHAR(255) UK</text>
+    <line x1="940" y1="606" x2="1240" y2="606" stroke="#e0e0e0" />
+
+    <text x="985" y="624" class="col-name">is_active</text><text x="1135" y="624" class="col-type">TINYINT(1) DEF 1</text>
+    <line x1="940" y1="634" x2="1240" y2="634" stroke="#e0e0e0" />
+
+    <text x="985" y="652" class="col-name">expires_at</text><text x="1135" y="652" class="col-type">DATETIME NULL</text>
+    <line x1="940" y1="662" x2="1240" y2="662" stroke="#e0e0e0" />
+
+    <text x="985" y="680" class="col-name">created_at</text><text x="1135" y="680" class="col-type">DATETIME</text>
+  </g>
+
+  <!-- ================= RELATIONSHIP LINES ================= -->
+
+  <!-- 1. USERS (1) -> FILES (0..*) : owns -->
+  <!-- Line from Users (x=340, y=218) to Files (x=500, y=218) -->
+  <line x1="340" y1="218" x2="500" y2="218" class="rel-line" marker-start="url(#crow-one)" marker-end="url(#crow-many)" />
+  <text x="420" y="210" class="rel-label">sở hữu (owns)</text>
+
+  <!-- 2. USERS (1) -> FOLDERS (0..*) : owns -->
+  <!-- Line from Users (x=200, y=350) down to Folders (x=200, y=490) -->
+  <line x1="200" y1="350" x2="200" y2="490" class="rel-line" marker-start="url(#crow-one)" marker-end="url(#crow-many)" />
+  <text x="235" y="420" class="rel-label">tạo (owns)</text>
+
+  <!-- 3. FOLDERS (0..1) -> FOLDERS (0..*) : self parent -->
+  <!-- Loop from Folders left edge (x=60, y=624) around to (x=60, y=540) -->
+  <path d="M 60 624 L 20 624 L 20 540 L 60 540" class="rel-line" marker-end="url(#crow-many)" />
+  <text x="35" y="585" class="rel-label" style="text-anchor:end;">parent_id</text>
+
+  <!-- 4. FOLDERS (0..1) -> FILES (0..*) : contains -->
+  <!-- Line from Folders (x=340, y=550) to Files (x=550, y=470) -->
+  <path d="M 340 550 L 550 550 L 550 470" class="rel-line" marker-start="url(#crow-one)" marker-end="url(#crow-many)" />
+  <text x="440" y="540" class="rel-label">chứa (contains)</text>
+
+  <!-- 5. FILES (1) -> FILE_SHARES (0..*) -->
+  <!-- Line from Files (x=820, y=170) to File Shares (x=940, y=170) -->
+  <line x1="820" y1="170" x2="940" y2="170" class="rel-line" marker-start="url(#crow-one)" marker-end="url(#crow-many)" />
+  <text x="880" y="160" class="rel-label">chia sẻ (shared)</text>
+
+  <!-- 6. USERS (1) -> FILE_SHARES (0..*) : shared with -->
+  <!-- Line from Users top around to File Shares -->
+  <path d="M 200 80 L 200 45 L 1090 45 L 1090 80" class="rel-line" marker-start="url(#crow-one)" marker-end="url(#crow-many)" />
+  <text x="650" y="60" class="rel-label">người nhận (shared_with_user_id)</text>
+
+  <!-- 7. FILES (1) -> SHARE_LINKS (0..*) : public links -->
+  <!-- Line from Files (x=820, y=440) to Share Links (x=940, y=568) -->
+  <path d="M 820 440 L 880 440 L 880 568 L 940 568" class="rel-line" marker-start="url(#crow-one)" marker-end="url(#crow-many)" />
+  <text x="880" y="495" class="rel-label">phát hành (links)</text>
+
+  <!-- Legend -->
+  <g id="legend" transform="translate(60, 750)">
+    <rect x="0" y="0" width="1180" height="110" rx="6" ry="6" fill="#f8f9fa" stroke="#cfd8dc" stroke-width="1.2" />
+    <text x="20" y="25" style="font-size:12px; font-weight:bold; fill:#37474f;">CHÚ THÍCH KÝ HIỆU &amp; TOÀN VẸN THAM CHIẾU (INTEGRITY CONSTRAINTS):</text>
+    
+    <text x="30" y="52" style="font-size:11px; font-weight:bold; fill:#d32f2f;">PK</text>
+    <text x="55" y="52" style="font-size:11px; fill:#455a64;">Primary Key (Khóa chính tự tăng)</text>
+
+    <text x="280" y="52" style="font-size:11px; font-weight:bold; fill:#1976d2;">FK</text>
+    <text x="305" y="52" style="font-size:11px; fill:#455a64;">Foreign Key (Khóa ngoại tham chiếu)</text>
+
+    <text x="560" y="52" style="font-size:11px; font-weight:bold; fill:#7b1fa2;">UK</text>
+    <text x="585" y="52" style="font-size:11px; fill:#455a64;">Unique Key (Ràng buộc duy nhất)</text>
+
+    <text x="810" y="52" style="font-size:11px; font-weight:bold; fill:#e65100;">ON DELETE CASCADE</text>
+    <text x="965" y="52" style="font-size:11px; fill:#455a64;">Xóa cha tự động xóa toàn bộ con</text>
+
+    <text x="30" y="80" style="font-size:11px; fill:#37474f;">• <tspan font-weight="bold">files.user_id, folders.user_id</tspan>: ON DELETE CASCADE (Xóa user sẽ cascade xóa toàn bộ file, folder, shares, links của user).</text>
+    <text x="30" y="98" style="font-size:11px; fill:#37474f;">• <tspan font-weight="bold">files.folder_id</tspan>: ON DELETE SET NULL (Xóa thư mục thì file không bị xóa mà đưa về thư mục gốc root).</text>
+  </g>
+</svg>

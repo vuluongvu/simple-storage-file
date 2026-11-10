@@ -26,4 +26,9 @@ export class RegisterDto {
   @IsString()
   @MaxLength(100)
   fullName?: string;
+
+  @ApiPropertyOptional({ example: '123456', description: 'Pre-registration verification OTP code' })
+  @IsOptional()
+  @IsString()
+  verificationCode?: string;
 }

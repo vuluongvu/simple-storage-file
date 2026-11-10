@@ -1,0 +1,139 @@
+<mxfile host="app.diagrams.net" modified="2026-11-09T17:00:00.000Z" agent="Mozilla/5.0" version="24.0.0">
+  <diagram id="erd-diagram" name="ERD - Simple File Storage API">
+    <mxGraphModel dx="1422" dy="834" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1350" pageHeight="950" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ================= ENTITY: USERS ================= -->
+        <mxCell id="ent_users" value="USERS (Người dùng)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1976d2;strokeColor=#1565c0;fontColor=#ffffff;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="80" width="280" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="u_f1" value="PK   id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#d32f2f;fontStyle=1;" vertex="1" parent="ent_users"><mxGeometry y="30" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f2" value="UK   email : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_users"><mxGeometry y="56" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f3" value="       password : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users"><mxGeometry y="82" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f4" value="       full_name : VARCHAR(255) NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users"><mxGeometry y="108" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f5" value="UK   username : VARCHAR(255) NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;" vertex="1" parent="ent_users"><mxGeometry y="134" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f6" value="       role : ENUM('USER', 'ADMIN')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users"><mxGeometry y="160" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f7" value="       created_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users"><mxGeometry y="186" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="u_f8" value="       updated_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users"><mxGeometry y="212" width="280" height="26" as="geometry" /></mxCell>
+
+        <!-- ================= ENTITY: FOLDERS ================= -->
+        <mxCell id="ent_folders" value="FOLDERS (Thư mục)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#388e3c;strokeColor=#2e7d32;fontColor=#ffffff;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="470" width="280" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="fld_f1" value="PK   id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#d32f2f;fontStyle=1;" vertex="1" parent="ent_folders"><mxGeometry y="30" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="fld_f2" value="FK   user_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_folders"><mxGeometry y="56" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="fld_f3" value="       name : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_folders"><mxGeometry y="82" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="fld_f4" value="FK   parent_id : INT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;" vertex="1" parent="ent_folders"><mxGeometry y="108" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="fld_f5" value="       created_at : DATETIME(6)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_folders"><mxGeometry y="134" width="280" height="26" as="geometry" /></mxCell>
+        <mxCell id="fld_f6" value="       updated_at : DATETIME(6)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_folders"><mxGeometry y="160" width="280" height="26" as="geometry" /></mxCell>
+
+        <!-- ================= ENTITY: FILES ================= -->
+        <mxCell id="ent_files" value="FILES (Tệp tin)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#d32f2f;strokeColor=#c62828;fontColor=#ffffff;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="500" y="140" width="310" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="fil_f1" value="PK   id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#d32f2f;fontStyle=1;" vertex="1" parent="ent_files"><mxGeometry y="30" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f2" value="FK   user_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_files"><mxGeometry y="56" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f3" value="FK   folder_id : INT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;" vertex="1" parent="ent_files"><mxGeometry y="82" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f4" value="       original_name : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_files"><mxGeometry y="108" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f5" value="UK   storage_key : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_files"><mxGeometry y="134" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f6" value="       mime_type : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_files"><mxGeometry y="160" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f7" value="       size : BIGINT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_files"><mxGeometry y="186" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f8" value="       visibility : ENUM('PRIVATE', 'SHARED', 'PUBLIC')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_files"><mxGeometry y="212" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f9" value="       created_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_files"><mxGeometry y="238" width="310" height="26" as="geometry" /></mxCell>
+        <mxCell id="fil_f10" value="       updated_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_files"><mxGeometry y="264" width="310" height="26" as="geometry" /></mxCell>
+
+        <!-- ================= ENTITY: FILE_SHARES ================= -->
+        <mxCell id="ent_shares" value="FILE_SHARES (Chia sẻ nội bộ)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#8e24aa;strokeColor=#7b1fa2;fontColor=#ffffff;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="930" y="80" width="300" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="shr_f1" value="PK   id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#d32f2f;fontStyle=1;" vertex="1" parent="ent_shares"><mxGeometry y="30" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="shr_f2" value="FK   file_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_shares"><mxGeometry y="56" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="shr_f3" value="FK   shared_with_user_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_shares"><mxGeometry y="82" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="shr_f4" value="       permission : ENUM('VIEW', 'DOWNLOAD')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_shares"><mxGeometry y="108" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="shr_f5" value="       created_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_shares"><mxGeometry y="134" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="shr_f6" value="       updated_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_shares"><mxGeometry y="160" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="shr_f7" value="       UNIQUE(file_id, shared_with_user_id)" style="text;strokeColor=none;fillColor=#f3e5f5;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;fontStyle=2;fontSize=10;fontColor=#7b1fa2;" vertex="1" parent="ent_shares"><mxGeometry y="186" width="300" height="26" as="geometry" /></mxCell>
+
+        <!-- ================= ENTITY: SHARE_LINKS ================= -->
+        <mxCell id="ent_links" value="SHARE_LINKS (Link công khai)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f57c00;strokeColor=#e65100;fontColor=#ffffff;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="930" y="470" width="300" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="lnk_f1" value="PK   id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#d32f2f;fontStyle=1;" vertex="1" parent="ent_links"><mxGeometry y="30" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="lnk_f2" value="FK   file_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_links"><mxGeometry y="56" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="lnk_f3" value="UK   token : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1976d2;fontStyle=1;" vertex="1" parent="ent_links"><mxGeometry y="82" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="lnk_f4" value="       is_active : TINYINT(1) DEFAULT 1" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_links"><mxGeometry y="108" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="lnk_f5" value="       expires_at : DATETIME NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_links"><mxGeometry y="134" width="300" height="26" as="geometry" /></mxCell>
+        <mxCell id="lnk_f6" value="       created_at : DATETIME" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_links"><mxGeometry y="160" width="300" height="26" as="geometry" /></mxCell>
+
+        <!-- ================= RELATIONSHIPS ================= -->
+        <!-- Users (1) -> Files (N) -->
+        <mxCell id="rel_u_fil" value="sở hữu (1:N)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="u_f1" target="fil_f2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Users (1) -> Folders (N) -->
+        <mxCell id="rel_u_fld" value="tạo (1:N)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="u_f1" target="fld_f2" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="380" />
+              <mxPoint x="200" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Folders self: parent_id -> id -->
+        <mxCell id="rel_fld_self" value="parent_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERzeroToOne;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="fld_f4" target="fld_f1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="30" y="583" />
+              <mxPoint x="30" y="505" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Folders (1) -> Files (N) -->
+        <mxCell id="rel_fld_fil" value="chứa (0..1 : N)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERzeroToOne;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="fld_f1" target="fil_f3" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="505" />
+              <mxPoint x="420" y="222" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Files (1) -> FileShares (N) -->
+        <mxCell id="rel_fil_shr" value="chia sẻ (1:N)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="fil_f1" target="shr_f2" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="170" />
+              <mxPoint x="870" y="142" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Users (1) -> FileShares (N) -->
+        <mxCell id="rel_u_shr" value="người nhận (1:N)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="u_f1" target="shr_f3" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="45" />
+              <mxPoint x="1080" y="45" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Files (1) -> ShareLinks (N) -->
+        <mxCell id="rel_fil_lnk" value="phát hành (1:N)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#37474f;strokeWidth=1.5;" edge="1" source="fil_f1" target="lnk_f2" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="170" />
+              <mxPoint x="870" y="532" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
