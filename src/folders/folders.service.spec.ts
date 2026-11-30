@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { FoldersService } from './folders.service.js';
 import { FolderEntity } from './entities/folder.entity.js';
 import { FileEntity } from '../files/entities/file.entity.js';
@@ -8,7 +7,6 @@ import { FileEntity } from '../files/entities/file.entity.js';
 describe('FoldersService', () => {
   let service: FoldersService;
   let folderRepo: any;
-  let fileRepo: any;
 
   const mockFolderRepo = {
     create: vi.fn(),
@@ -42,7 +40,6 @@ describe('FoldersService', () => {
 
     service = module.get<FoldersService>(FoldersService);
     folderRepo = module.get(getRepositoryToken(FolderEntity));
-    fileRepo = module.get(getRepositoryToken(FileEntity));
   });
 
   it('should be defined', () => {
