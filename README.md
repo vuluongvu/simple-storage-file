@@ -7,6 +7,9 @@ Tài liệu này hướng dẫn đầy đủ từ A–Z quy trình thiết kế 
 - **Kho mã nguồn Frontend (Angular + Vercel Proxy):** `https://github.com/vuluongvu/simple-storage-file-fe.git`
 - **Tài liệu Đặc tả Hệ thống & Sơ đồ (SRS / ERD / Use Case):** Xem trong thư mục [`docs/`](./docs/)
 
+> [!TIP]
+> **Xem bản Hướng dẫn Cài đặt & Deploy đầy đủ (FE + BE) kèm 18 ảnh chụp màn hình từng bước tại:** [**`docs/DEPLOYMENT_TUTORIAL.md`**](./docs/DEPLOYMENT_TUTORIAL.md)
+
 ---
 
 ## Mục lục
