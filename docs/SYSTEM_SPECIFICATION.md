@@ -274,4 +274,3 @@ Tất cả các sơ đồ đều được lưu dưới 2 phiên bản: ảnh vec
 | **Sơ đồ Hoạt động (Upload)** | [`docs/activity-diagram-upload.svg`](./activity-diagram-upload.svg) | [`docs/activity-diagram.drawio`](./activity-diagram.drawio) |
 | **Sơ đồ Thực thể Quan hệ (ERD)** | [`docs/erd-diagram.svg`](./erd-diagram.svg) | [`docs/erd-diagram.drawio`](./erd-diagram.drawio) |
 | **Tài liệu Tổng hợp Công nghệ** | [`docs/TECH_STACK.md`](./TECH_STACK.md) | *(Báo cáo chi tiết công nghệ)* |
-| **Báo cáo Thiết kế & Dịch vụ AWS** | [`docs/Mo_ta_bai_toan_va_dich_vu_AWS.docx`](./Mo_ta_bai_toan_va_dich_vu_AWS.docx) | *(Tài liệu Word)* |
