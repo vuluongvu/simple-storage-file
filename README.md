@@ -1,118 +1,116 @@
-# Hướng dẫn Triển khai Chi tiết Hệ thống Simple Storage lên AWS & Vercel
+# Hướng dẫn Cài đặt & Triển khai Dự án Simple Storage (Frontend + Backend)
 
-Tài liệu này hướng dẫn đầy đủ từ A–Z quy trình thiết kế hạ tầng, cấu hình bảo mật, đóng gói container, triển khai vận hành (**Deployment**) và tự động hóa **CI/CD** cho hệ thống lưu trữ & chia sẻ tệp tin đám mây **Simple Storage** trên nền tảng **Amazon Web Services (AWS)** kết hợp **Vercel**.
+Tài liệu hướng dẫn từng bước cách cài đặt dự án **Simple Storage** để chạy ở máy cá nhân (**Local**) và cách triển khai hoàn chỉnh từ **Backend (AWS S3 + IAM + EC2 Docker)** đến **Frontend (Vercel)** kèm đầy đủ hình ảnh chụp màn hình thực tế.
 
-- **Website Production:** https://simple-storage-nu.vercel.app/
-- **Kho mã nguồn Backend (NestJS + Docker):** `https://github.com/vuluongvu/simple-storage-file.git`
-- **Kho mã nguồn Frontend (Angular + Vercel Proxy):** `https://github.com/vuluongvu/simple-storage-file-fe.git`
-- **Tài liệu Đặc tả Hệ thống & Sơ đồ (SRS / ERD / Use Case):** Xem trong thư mục [`docs/`](./docs/)
+- **Website đang chạy:** https://simple-storage-nu.vercel.app/
+- **Kho mã nguồn Backend (`storage-service-api`):** https://github.com/vuluongvu/simple-storage-file
+- **Kho mã nguồn Frontend (`storage-service-fe`):** https://github.com/vuluongvu/simple-storage-file-fe
 
-> [!TIP]
-> **Xem bản Hướng dẫn Cài đặt & Deploy đầy đủ (FE + BE) kèm 18 ảnh chụp màn hình từng bước tại:** [**`docs/DEPLOYMENT_TUTORIAL.md`**](./docs/DEPLOYMENT_TUTORIAL.md)
-
----
+![Sơ đồ kiến trúc triển khai tổng thể của dự án Simple Storage](./docs/images/deploy/01_architecture.png)
 
 ## Mục lục
 
-1. [Tổng quan Kiến trúc Triển khai trên Đám mây](#1-tổng-quan-kiến-trúc-triển-khai-trên-đám-mây)
-2. [Chuẩn bị & Thông số Hạ tầng Tham chiếu](#2-chuẩn-bị--thông-số-hạ-tầng-tham-chiếu)
-3. [Quy trình Triển khai Chi tiết Từng bước (Step-by-Step)](#3-quy-trình-triển-khai-chi-tiết-từng-bước-step-by-step)
-   - [Bước 1: Chuẩn bị Tài khoản AWS, Chọn Region & Cài Cảnh báo Chi phí](#bước-1-chuẩn-bị-tài-khoản-aws-chọn-region--cài-cảnh-báo-chi-phí)
-   - [Bước 2: Tạo & Cấu hình Bảo mật Bucket Amazon S3](#bước-2-tạo--cấu-hình-bảo-mật-bucket-amazon-s3)
-   - [Bước 3: Thiết lập AWS IAM Policy & IAM Role (Không dùng Access Key tĩnh)](#bước-3-thiết-lập-aws-iam-policy--iam-role-không-dùng-access-key-tĩnh)
-   - [Bước 4: Khởi tạo Máy chủ ảo Amazon EC2 & Cấu hình Security Group](#bước-4-khởi-tạo-máy-chủ-ảo-amazon-ec2--cấu-hình-security-group)
-   - [Bước 5: Kết nối SSH, Tạo Swap RAM & Cài đặt Docker trên Ubuntu EC2](#bước-5-kết-nối-ssh-tạo-swap-ram--cài-đặt-docker-trên-ubuntu-ec2)
-   - [Bước 6: Cấu hình Biến Môi trường (`.env`) & Chạy Backend bằng Docker Compose](#bước-6-cấu-hình-biến-môi-trường-env--chạy-backend-bằng-docker-compose)
-   - [Bước 7: Triển khai Giao diện Frontend lên Vercel & Cấu hình HTTPS Reverse Proxy](#bước-7-triển-khai-giao-diện-frontend-lên-vercel--cấu-hình-https-reverse-proxy)
-   - [Bước 8: Kiểm thử Nghiệm thu End-to-End sau khi Triển khai](#bước-8-kiểm-thử-nghiệm-thu-end-to-end-sau-khi-triển-khai)
-4. [Thiết lập Tự động hóa CI/CD với GitHub Actions](#4-thiết-lập-tự-động-hóa-cicd-với-github-actions)
-5. [Các lệnh Quản trị, Giám sát & Sao lưu Vận hành trên EC2](#5-các-lệnh-quản-trị-giám-sát--sao-lưu-vận-hành-trên-ec2)
-6. [Chạy Môi trường Phát triển Cục bộ (Local Development)](#6-chạy-môi-trường-phát-triển-cục-bộ-local-development)
-7. [Cẩm nang Xử lý Sự cố Thực tế (Troubleshooting)](#7-cẩm-nang-xử-lý-sự-cố-thực-tế-troubleshooting)
+- [Yêu cầu công cụ & Thông số Hạ tầng](#yêu-cầu-công-cụ--thông-số-hạ-tầng)
+- [Phần 1. Cài đặt & Chạy Dự án trên Máy Cá nhân (Local)](#phần-1-cài-đặt--chạy-dự-án-trên-máy-cá-nhân-local)
+- [Phần 2. Triển khai Backend (`storage-service-api`) lên AWS](#phần-2-triển-khai-backend-storage-service-api-lên-aws)
+- [Phần 3. Cấu hình Kết nối & Triển khai Frontend (`storage-service-fe`) lên Vercel](#phần-3-cấu-hình-kết-nối--triển-khai-frontend-storage-service-fe-lên-vercel)
+- [Phần 4. Kiểm tra Hệ thống Sau khi Cài đặt & Deploy](#phần-4-kiểm-tra-hệ-thống-sau-khi-cài-đặt--deploy)
+- [Phần 5. Cấu hình Tự động Cập nhật Code mới (CI/CD)](#phần-5-cấu-hình-tự-động-cập-nhật-code-mới-cicd)
+- [Phần 6. Lệnh Quản trị EC2 & Xử lý Sự cố Thường gặp](#phần-6-lệnh-quản-trị-ec2--xử-lý-sự-cố-thường-gặp)
 
 ---
 
-## 1. Tổng quan Kiến trúc Triển khai trên Đám mây
+## Yêu cầu công cụ & Thông số Hạ tầng
 
-```mermaid
-flowchart LR
-    User["Trình duyệt Người dùng"] -- "1. HTTPS (443)" --> Vercel["Vercel Edge CDN & Serverless Proxy (/api/*)"]
-    Vercel -- "2. HTTP Stream (:3000)" --> SG["AWS Security Group"]
-    subgraph AWS["AWS Cloud — Region: ap-southeast-2 (Sydney)"]
-        SG --> EC2["Amazon EC2 (Ubuntu 24.04 LTS · t3.small · 20 GiB EBS)"]
-        subgraph Docker["Docker Compose Network"]
-            App["storage-service-app (NestJS 12 · Node 24)"]
-            DB["storage-service-mysql (MySQL 8.4)"]
-            Vol[("Docker Volume: storage_mysql_data")]
-            App -- "3. TCP :3306 (Metadata)" --> DB
-            DB --- Vol
-        end
-        EC2 --- Docker
-        IAM["IAM Role: simple-storage-file-ec2-role"] -. "4. Temporary Credentials (IMDS)" .-> EC2
-        App -- "5. AWS SDK v3 (Put/Get/Delete/Presigned URL)" --> S3["Amazon S3 Private Bucket (user_N/<uuid>.ext)"]
-    end
-```
+- **Trên máy cá nhân:** Đã cài **Git**, **Node.js 22/24+**, **Docker Desktop** (nếu muốn chạy MySQL/Backend bằng Docker ở máy).
+- **Tài khoản đám mây (khi deploy):** Tài khoản **AWS** (chọn cố định vùng `Asia Pacific (Sydney) — ap-southeast-2`), **GitHub** và **Vercel**.
 
-### Giải thích luồng hoạt động & quyết định kiến trúc
-1. **Lớp Giao diện & HTTPS Proxy (`Vercel`):** Người dùng truy cập ứng dụng Angular qua `HTTPS` trên mạng CDN của Vercel. Mọi lời gọi `/api/*` được hàm Serverless Proxy (`api/index.js` với `bodyParser: false`) stream nguyên vẹn dữ liệu nhị phân (`multipart/form-data` upload / file download) về cổng `3000` của EC2, giải quyết triệt để lỗi trình duyệt chặn *Mixed Content (HTTPS → HTTP)*.
-2. **Lớp Tính toán & Cơ sở dữ liệu (`Amazon EC2` + `Docker Compose`):** Máy chủ EC2 chạy 2 container độc lập có cơ chế tự phục hồi (`restart: unless-stopped`):
-   - `storage-service-app`: Xử lý xác thực JWT/OTP/Google OAuth, phân quyền thư mục, kiểm soát hạn mức lưu trữ (`50 GB/tài khoản`) và điều phối đọc/ghi S3.
-   - `storage-service-mysql`: Lưu dữ liệu có cấu trúc (tài khoản, cây thư mục, quyền chia sẻ, khóa `storage_key` dẫn tới S3), gắn `Docker Volume` để không mất dữ liệu khi cập nhật hay khởi động lại container.
-3. **Lớp Lưu trữ Đối tượng (`Amazon S3`):** Toàn bộ nội dung tệp vật lý được tách khỏi ổ đĩa EC2 và đưa lên bucket S3 riêng tư (*Block All Public Access*). Hệ thống tự sinh khóa định danh chống trùng lặp theo cấu trúc `user_<userId>/<UUID>.<ext>`.
-4. **Lớp Phân quyền & Bảo mật (`AWS IAM Role` + `Security Group`):** Backend dùng `@aws-sdk/client-s3` tự động nhận chứng chỉ tạm thời xoay vòng từ **EC2 Instance Metadata Service (IMDS)** thông qua `IAM Role` — tuyệt đối không lưu `AWS_ACCESS_KEY_ID` hay `AWS_SECRET_ACCESS_KEY` tĩnh trên máy chủ.
-
----
-
-## 2. Chuẩn bị & Thông số Hạ tầng Tham chiếu
-
-| Hạng mục | Dịch vụ / Công nghệ | Cấu hình khuyến nghị đã kiểm chứng | Chi phí tham khảo (`ap-southeast-2`) |
+| Hạng mục | Dịch vụ / Công nghệ | Cấu hình sử dụng thực tế | Chi phí tham khảo (`ap-southeast-2`) |
 | :--- | :--- | :--- | :--- |
-| **Vùng hạ tầng (Region)** | AWS Region | `Asia Pacific (Sydney) — ap-southeast-2` | Miễn phí truyền dữ liệu nội bộ EC2 ↔ S3 |
 | **Máy chủ ứng dụng** | Amazon EC2 + EBS | `t3.small` (2 vCPU, 2 GiB RAM), `Ubuntu 24.04 LTS`, `20 GiB gp3` | ~21,19 USD / tháng (730 giờ) |
-| **Địa chỉ mạng** | Public IPv4 | 1 Public IPv4 gắn trực tiếp cho EC2 | ~3,65 USD / tháng |
-| **Cơ sở dữ liệu** | MySQL 8.4 (Docker) | Chạy chung trên EC2 qua Docker Volume | 0 USD (tiết kiệm chi phí thuê RDS riêng) |
-| **Kho lưu trữ tệp** | Amazon S3 Standard | Bucket riêng tư, giới hạn 50 MB/lần upload, quota 50 GB/user | ~0,025 USD / GB + phí request nhỏ |
-| **Bảo mật & Phân quyền** | AWS IAM & Security Group | IAM Role gắn EC2 (4 quyền S3 tối thiểu) + Firewall theo cổng | 0 USD |
-| **Frontend & CDN** | Vercel (Hobby Plan) | Angular 21 + Serverless HTTP Stream Proxy | 0 USD |
-
-> Với tài khoản **AWS Free Plan** (tặng `100 – 200 USD Credit` trong 6 tháng), toàn bộ chi phí thử nghiệm trên được trừ trực tiếp vào gói Credit (**thực trả: 0đ**).
+| **Địa chỉ mạng** | Public IPv4 | 1 Public IPv4 gắn cho EC2 | ~3,65 USD / tháng |
+| **Cơ sở dữ liệu** | MySQL 8.4 (Docker) | Chạy container chung trên EC2 qua Docker Volume | 0 USD (không thuê RDS riêng) |
+| **Kho lưu trữ tệp** | Amazon S3 Standard | Bucket riêng tư, giới hạn 50 MB/tệp, hạn mức 50 GB/tài khoản | ~0,15 – 0,55 USD / tháng |
+| **Bảo mật & Frontend** | IAM Role, SG & Vercel | IAM Role (4 quyền S3) + Vercel Hobby (Frontend & HTTPS Proxy) | 0 USD |
 
 ---
 
-## 3. Quy trình Triển khai Chi tiết Từng bước (Step-by-Step)
+# Phần 1. Cài đặt & Chạy Dự án trên Máy Cá nhân (Local)
 
-### Bước 1: Chuẩn bị Tài khoản AWS, Chọn Region & Cài Cảnh báo Chi phí
+Trước khi đưa lên đám mây, bạn có thể dựng nhanh cả Backend và Frontend ngay trên máy cá nhân để phát triển hoặc chạy thử.
 
-1. Đăng nhập vào **AWS Management Console** (`https://console.aws.amazon.com/`).
-2. Tại thanh điều hướng góc trên bên phải, chuyển Region sang **`Asia Pacific (Sydney) ap-southeast-2`**.
-   > **Quan trọng:** Phải giữ đúng Region `ap-southeast-2` xuyên suốt khi tạo cả **S3** lẫn **EC2** để tránh lỗi lệch vùng và không phát sinh phí băng thông liên vùng.
-3. *(Khuyến nghị an toàn chi phí)* Mở dịch vụ **Billing and Cost Management** ➔ **Budgets** ➔ **Create budget** ➔ chọn mẫu **Zero spend budget** hoặc đặt ngưỡng cảnh báo email (ví dụ `10 USD`) để kiểm soát chặt chẽ mức tiêu thụ Credit.
+## 1.1. Cài đặt và khởi chạy Backend (`storage-service-api`)
+
+1. Mở Terminal, tải mã nguồn Backend và tạo file cấu hình `.env` từ mẫu [`.env.example`](./.env.example):
+   ```bash
+   git clone https://github.com/vuluongvu/simple-storage-file.git
+   cd simple-storage-file
+   cp .env.example .env
+   ```
+   *(Mặc định `.env.example` để sẵn `STORAGE_DRIVER=local` giúp lưu tệp trực tiếp vào thư mục `./uploads` trên máy mà chưa cần tới AWS S3).*
+
+2. Dựng container **MySQL 8.4** và **NestJS API** bằng [`compose.yaml`](./compose.yaml), sau đó chạy lệnh khởi tạo bảng dữ liệu:
+   ```bash
+   docker compose up -d --build
+   docker compose exec app npm run migration:run
+   ```
+
+   > [!TIP]
+   > Nếu muốn sửa code Backend ở chế độ hot-reload thay vì đóng gói container `app`, bạn chỉ cần chạy riêng MySQL bằng `docker compose up mysql -d`, sửa `DB_HOST=localhost` trong `.env`, rồi chạy `npm install && npm run migration:run && npm run start:dev`.
+
+3. Mở trình duyệt truy cập `http://localhost:3000/api/docs` để kiểm tra giao diện tài liệu **Swagger UI** của Backend đã hoạt động:
+
+![Giao diện Swagger UI xác nhận Backend API đã khởi chạy thành công trên cổng 3000](./docs/images/deploy/13_backend_swagger_ui.png)
+
+## 1.2. Cài đặt và khởi chạy Frontend (`storage-service-fe`)
+
+1. Mở một cửa sổ Terminal thứ hai, tải mã nguồn Frontend và cài thư viện:
+   ```bash
+   git clone https://github.com/vuluongvu/simple-storage-file-fe.git
+   cd simple-storage-file-fe
+   npm install
+   ```
+2. Mở tệp [`src/environments/environment.ts`](https://github.com/vuluongvu/simple-storage-file-fe/blob/main/src/environments/environment.ts), trỏ `apiUrl` về địa chỉ Backend đang chạy ở máy:
+   ```ts
+   export const environment = {
+     production: false,
+     apiUrl: 'http://localhost:3000/api',
+   };
+   ```
+3. Chạy lệnh khởi động giao diện Angular:
+   ```bash
+   npm start
+   ```
+4. Truy cập `http://localhost:4200` trên trình duyệt để sử dụng ứng dụng ở môi trường Local.
 
 ---
 
-### Bước 2: Tạo & Cấu hình Bảo mật Bucket Amazon S3
+# Phần 2. Triển khai Backend (`storage-service-api`) lên AWS
 
-1. Trên thanh tìm kiếm AWS Console, gõ **`S3`** ➔ mở **Amazon S3** ➔ nhấn **Create bucket**.
-2. Thiết lập các mục cấu hình:
-   - **AWS Region:** `Asia Pacific (Sydney) ap-southeast-2`.
-   - **Bucket type:** `General purpose`.
-   - **Bucket name:** Đặt tên chữ thường, duy nhất trên toàn cầu (ví dụ: `simple-storage-file-bucket-866409327152-ap-southeast-2-an`). Ghi nhớ tên này để điền vào IAM Policy và file `.env`.
-   - **Object Ownership:** Chọn **ACLs disabled (recommended)** (mọi đối tượng trong bucket đều thuộc quyền quản lý tập trung của chủ bucket và kiểm soát qua IAM Policy).
-   - **Block Public Access settings for this bucket:** **Giữ nguyên dấu tích ở _Block all public access_**.
-     > Người dùng không bao giờ truy cập thẳng URL gốc của bucket S3. Mọi thao tác tải lên/tải xuống đều được Backend kiểm tra quyền sở hữu/chia sẻ rồi stream dữ liệu hoặc cấp *Presigned URL* có chữ ký thời hạn. Nhờ đó cũng **không cần mở cấu hình CORS công khai** trên S3.
-   - **Bucket Versioning:** `Disable` (tiết kiệm dung lượng cho môi trường đồ án).
-   - **Default encryption:** `Server-side encryption with Amazon S3 managed keys (SSE-S3)` — `Enable`.
-3. Nhấn **Create bucket** để hoàn tất.
+> [!IMPORTANT]
+> Trước khi thao tác trên AWS Management Console, hãy chuyển vùng ở góc trên bên phải sang **`Asia Pacific (Sydney) — ap-southeast-2`** để đồng bộ vị trí giữa S3 và EC2, giảm độ trễ và miễn phí lưu lượng truyền tải nội bộ cùng vùng.
+
+## Bước 1: Tạo Bucket lưu trữ tệp trên Amazon S3
+
+1. Vào dịch vụ **Amazon S3** ➔ nhấn **Create bucket**.
+2. Cấu hình thông số bucket:
+   - **AWS Region:** `Asia Pacific (Sydney) ap-southeast-2`
+   - **Bucket name:** Đặt tên duy nhất toàn cầu (ví dụ: `simple-storage-file-bucket-866409327152-ap-southeast-2-an`).
+   - **Object Ownership:** Giữ `ACLs disabled (recommended)`.
+   - **Block Public Access settings:** **Giữ tích chọn `Block all public access`** (chặn truy cập công khai, tệp chỉ được đọc/ghi thông qua Backend).
+   - **Default encryption:** `SSE-S3` ➔ nhấn **Create bucket**.
+
+![Bước 1.1 – Bucket S3 sau khi tạo xong tại vùng ap-southeast-2](./docs/images/deploy/02_s3_bucket_created.png)
+
+![Bước 1.2 – Kiểm tra tab Permissions của bucket đảm bảo Block all public access đang bật](./docs/images/deploy/03_s3_block_public_access.png)
 
 ---
 
-### Bước 3: Thiết lập AWS IAM Policy & IAM Role (Không dùng Access Key tĩnh)
+## Bước 2: Tạo IAM Policy & IAM Role cấp quyền cho EC2
 
-Thay vì tạo *IAM User* rồi sinh `Access Key / Secret Key` dễ bị lộ trên GitHub, ta tạo **IAM Role** gắn thẳng vào phần cứng ảo hóa của EC2.
+Ta gắn **IAM Role** trực tiếp cho máy chủ EC2 để ứng dụng tự nhận quyền truy cập S3 thông qua *Instance Metadata Service (IMDS)* mà không phải lưu `Access Key / Secret Key` trong mã nguồn.
 
-#### 3.1. Tạo IAM Policy theo nguyên tắc Đặc quyền tối thiểu (Least Privilege)
-1. Mở dịch vụ **IAM** ➔ menu trái chọn **Policies** ➔ nhấn **Create policy**.
-2. Chuyển sang chế độ soạn thảo **JSON** và dán chính xác nội dung dưới đây (thay `<TEN_BUCKET_CUA_BAN>` bằng tên bucket vừa tạo ở Bước 2):
+1. Mở dịch vụ **IAM → Policies → Create policy** ➔ chuyển sang tab **JSON** và dán nội dung sau (thay `<TEN_BUCKET_CUA_BAN>`):
 
 ```json
 {
@@ -121,13 +119,11 @@ Thay vì tạo *IAM User* rồi sinh `Access Key / Secret Key` dễ bị lộ tr
     {
       "Sid": "AllowListTargetBucket",
       "Effect": "Allow",
-      "Action": [
-        "s3:ListBucket"
-      ],
+      "Action": ["s3:ListBucket"],
       "Resource": "arn:aws:s3:::<TEN_BUCKET_CUA_BAN>"
     },
     {
-      "Sid": "AllowReadWriteDeleteObjectsInBucket",
+      "Sid": "AllowObjectCRUD",
       "Effect": "Allow",
       "Action": [
         "s3:GetObject",
@@ -140,117 +136,74 @@ Thay vì tạo *IAM User* rồi sinh `Access Key / Secret Key` dễ bị lộ tr
 }
 ```
 
-3. Nhấn **Next**:
-   - **Policy name:** `SimpleStorageS3AccessPolicy`
-   - **Description:** `Cho phep EC2 doc, ghi, xoa va liet ke object duy nhat tren bucket Simple Storage`
-4. Nhấn **Create policy**.
+2. Đặt tên Policy là `SimpleStorageS3AccessPolicy` và tạo mới.
+3. Chuyển sang **IAM → Roles → Create role**:
+   - **Trusted entity type:** `AWS service` ➔ **Use case:** `EC2`.
+   - **Permissions:** Gắn `SimpleStorageS3AccessPolicy` vừa tạo.
+   - **Role name:** `simple-storage-file-ec2-role` ➔ nhấn **Create role**.
 
-#### 3.2. Tạo IAM Role dành cho EC2
-1. Tại giao diện **IAM** ➔ chọn **Roles** ➔ nhấn **Create role**.
-2. **Step 1 (Select trusted entity):**
-   - **Trusted entity type:** Chọn **AWS service**.
-   - **Service or use case:** Chọn **EC2** ➔ nhấn **Next**.
-3. **Step 2 (Add permissions):**
-   - Gõ tìm kiếm `SimpleStorageS3AccessPolicy`, tích chọn ô bên cạnh ➔ nhấn **Next**.
-4. **Step 3 (Name, review, and create):**
-   - **Role name:** `simple-storage-file-ec2-role`
-   - Kiểm tra mục *Trusted entities* hiển thị `ec2.amazonaws.com` ➔ nhấn **Create role**.
+![Bước 2 – IAM Role simple-storage-file-ec2-role đã được tạo cho dịch vụ EC2](./docs/images/deploy/04_iam_ec2_role.png)
 
 ---
 
-### Bước 4: Khởi tạo Máy chủ ảo Amazon EC2 & Cấu hình Security Group
+## Bước 3: Khởi tạo máy chủ Amazon EC2 & mở cổng Security Group
 
-1. Mở dịch vụ **EC2** (đảm bảo góc trên phải đang ở **`ap-southeast-2`**) ➔ chọn **Instances** ➔ **Launch instances**.
-2. Điền tuần tự các mục cấu hình:
-   - **Name and tags:** `storage-service`
-   - **Application and OS Images (AMI):** Chọn **Ubuntu** ➔ `Ubuntu Server 24.04 LTS (HVM), SSD Volume Type` — kiến trúc `64-bit (x86)`.
-   - **Instance type:** Chọn **`t3.small`** (2 vCPU, 2 GiB Memory — đủ chạy mượt đồng thời cả NestJS và MySQL 8.4).
-   - **Key pair (login):** Nhấn **Create new key pair**:
-     - **Key pair name:** `storage-service-key`
-     - **Key pair type:** `RSA`
-     - **Private key file format:** `.pem`
-     - Nhấn **Create key pair** và lưu tệp `storage-service-key.pem` vào thư mục an toàn trên máy tính.
-3. **Network settings:** Nhấn nút **Edit** bên góc phải mục Network settings:
-   - **Auto-assign public IP:** `Enable`
-   - **Firewall (security groups):** Chọn **Create security group**, đặt tên ví dụ `storage-service-sg`, và thêm đủ **4 Inbound rules** sau:
+1. Mở dịch vụ **EC2 → Launch instances** và chọn cấu hình:
+   - **Name:** `storage-service`
+   - **AMI:** `Ubuntu Server 24.04 LTS (HVM), SSD Volume Type` (64-bit x86)
+   - **Instance type:** `t3.small` (2 vCPU, 2 GiB RAM)
+   - **Key pair:** Tạo mới `storage-service-key.pem` và lưu tệp `.pem` về máy.
+2. Tại **Network settings (Security Group)**, cấu hình mở **4 cổng Inbound** (tuyệt đối không mở cổng `3306` của MySQL ra ngoài Internet):
+   - `TCP 22 (SSH)`: IP cá nhân `/32` (hoặc `0.0.0.0/0` nếu dùng GitHub Actions tự động deploy qua SSH).
+   - `TCP 3000 (Custom TCP)`: `0.0.0.0/0` (để Vercel Proxy gọi vào Backend API).
+   - `TCP 80 (HTTP)` và `TCP 443 (HTTPS)`: `0.0.0.0/0`.
+3. **Configure storage:** Nâng dung lượng ổ đĩa lên **`20 GiB` (`gp3`)**.
+4. Mở mục **Advanced details** ➔ tại ô **IAM instance profile**, chọn **`simple-storage-file-ec2-role`**.
+5. Nhấn **Launch instance**, đợi trạng thái chuyển sang **`Running`** (`3/3 checks passed`) và copy lại địa chỉ **Public IPv4** (ví dụ: `3.25.190.167`).
 
-| Rule | Type | Protocol | Port range | Source type / CIDR | Giải thích |
-| :---: | :--- | :---: | :---: | :--- | :--- |
-| 1 | **SSH** | TCP | `22` | `My IP` (`/32`) hoặc `0.0.0.0/0` | Dùng `My IP` khi chỉ SSH từ máy cá nhân; đổi sang `0.0.0.0/0` nếu bật CD tự động từ GitHub Actions |
-| 2 | **Custom TCP** | TCP | `3000` | `Anywhere-IPv4` (`0.0.0.0/0`) | Cổng để Vercel Reverse Proxy và Swagger UI gọi vào Backend NestJS |
-| 3 | **HTTP** | TCP | `80` | `Anywhere-IPv4` (`0.0.0.0/0`) | Dự phòng khi gắn thêm Nginx / tên miền riêng |
-| 4 | **HTTPS** | TCP | `443` | `Anywhere-IPv4` (`0.0.0.0/0`) | Dự phòng SSL trực tiếp trên EC2 |
+![Bước 3.1 – Chọn hệ điều hành Ubuntu và loại máy chủ t3.small khi tạo EC2](./docs/images/deploy/05_ec2_launch_config.png)
 
-   > **Lưu ý bảo mật:** Tuyệt đối **không mở cổng `3306` (MySQL)** ra ngoài Security Group. Container NestJS giao tiếp với MySQL hoàn toàn qua mạng nội bộ Docker (`DB_HOST=mysql`).
+![Bước 3.2 – Thiết lập 4 quy tắc cổng Inbound (3000, 80, 443, 22) trong Security Group](./docs/images/deploy/06_ec2_security_group_ports.jpg)
 
-4. **Configure storage:** Sửa dung lượng ổ gốc từ `8 GiB` lên **`20` GiB**, loại ổ **`gp3`**.
-5. **Advanced details (Bước rất dễ quên):**
-   - Kéo xuống mở rộng **Advanced details**.
-   - Tại mục **IAM instance profile**, chọn **`simple-storage-file-ec2-role`** (nếu quên chọn lúc tạo, sau khi máy chạy vẫn có thể gắn bù bằng cách chọn Instance ➔ *Actions* ➔ *Security* ➔ *Modify IAM role*).
-6. Nhấn **Launch instance**. Chờ khoảng 1–2 phút tới khi cột **Instance state** báo `Running` và cột **Status check** đạt `3/3 checks passed`. Ghi lại địa chỉ **Public IPv4 address** (ví dụ: `3.25.190.167`).
+![Bước 3.3 – Máy chủ EC2 storage-service ở trạng thái Running và đạt 3/3 kiểm tra](./docs/images/deploy/07_ec2_running_status.jpg)
 
 ---
 
-### Bước 5: Kết nối SSH, Tạo Swap RAM & Cài đặt Docker trên Ubuntu EC2
+## Bước 4: SSH vào EC2, cài Docker & chạy Backend kết nối S3
 
-#### 5.1. Cấp quyền tệp khóa `.pem` và kết nối SSH
+### 4.1. Cấp quyền file `.pem` và kết nối SSH vào máy chủ
 
-- **Nếu dùng Linux / macOS / Git Bash:**
-  ```bash
-  chmod 400 storage-service-key.pem
-  ssh -i "storage-service-key.pem" ubuntu@<EC2_PUBLIC_IP>
-  ```
-
-- **Nếu dùng Windows PowerShell** (tránh lỗi `WARNING: UNPROTECTED PRIVATE KEY FILE!`):
+- **Trên Windows PowerShell:**
   ```powershell
   icacls.exe ".\storage-service-key.pem" /inheritance:r
   icacls.exe ".\storage-service-key.pem" /grant:r "$($env:USERNAME):(R)"
   ssh -i ".\storage-service-key.pem" ubuntu@<EC2_PUBLIC_IP>
   ```
+- **Trên Linux / macOS / Git Bash:**
+  ```bash
+  chmod 400 storage-service-key.pem
+  ssh -i "storage-service-key.pem" ubuntu@<EC2_PUBLIC_IP>
+  ```
 
-#### 5.2. Tạo 2 GB Swap RAM trên Ubuntu (Chống tràn bộ nhớ khi build Docker trên `t3.small`)
-Quá trình `npm ci` và biên dịch TypeScript (`nest build`) bên trong Docker cùng lúc MySQL đang chạy có thể chạm ngưỡng 2 GiB RAM vật lý. Tạo thêm 2 GB Swap giúp máy chủ không bao giờ bị treo:
-
+### 4.2. Tạo Swap 2 GB & cài đặt Docker Compose trên Ubuntu
 ```bash
-sudo fallocate -l 2G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
+# Tạo 2 GB Swap tránh tràn RAM lúc build TypeScript trên t3.small
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-free -h
-```
 
-#### 5.3. Cài đặt Git, Docker Engine & Docker Compose Plugin chính thức
-```bash
-sudo apt-get update -y
-sudo apt-get install -y ca-certificates curl git
+# Cài đặt Git, Docker Engine & Docker Compose Plugin
+sudo apt-get update -y && sudo apt-get install -y ca-certificates curl git
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
-
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 sudo apt-get update -y
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
-# Cho phép tài khoản ubuntu chạy lệnh docker không cần gõ sudo
-sudo usermod -aG docker $USER
-newgrp docker
-
-# Kiểm tra phiên bản
-docker --version && docker compose version
+sudo usermod -aG docker $USER && newgrp docker
 ```
 
----
-
-### Bước 6: Cấu hình Biến Môi trường (`.env`) & Chạy Backend bằng Docker Compose
-
-#### 6.1. Tải mã nguồn về thư mục chuẩn `~/apps/simple-storage-file`
-> Giữ đúng đường dẫn `~/apps/simple-storage-file` để khớp sẵn với script tự động hóa CI/CD trong `.github/workflows/cicd.yml`.
-
+### 4.3. Clone code Backend, cấu hình `.env` và khởi chạy Container
 ```bash
 mkdir -p ~/apps && cd ~/apps
 git clone https://github.com/vuluongvu/simple-storage-file.git
@@ -259,163 +212,161 @@ cp .env.example .env
 nano .env
 ```
 
-#### 6.2. Điền đầy đủ nội dung tệp `.env` trên máy chủ EC2
+Điền nội dung `.env` cho môi trường Production (để trống `AWS_ACCESS_KEY_ID` và `AWS_SECRET_ACCESS_KEY` để ứng dụng tự lấy quyền từ IAM Role):
 
 ```env
-# 1. Cấu hình Server & CORS (nhiều origin cách nhau bằng dấu phẩy, không có dấu cách)
 PORT=3000
 NODE_ENV=production
 CORS_ORIGIN=https://simple-storage-nu.vercel.app,http://localhost:4200
 
-# 2. Cấu hình MySQL 8.4 (BẮT BUỘC đặt DB_HOST=mysql theo tên service trong compose.yaml)
 DB_HOST=mysql
 DB_PORT=3306
 DB_USERNAME=storage_user
-DB_PASSWORD=<DAT_MAT_KHAU_DB_MANH>
+DB_PASSWORD=<MAT_KHAU_DB_MANH>
 DB_NAME=storage_online
-MYSQL_ROOT_PASSWORD=<DAT_MAT_KHAU_ROOT_MANH>
+MYSQL_ROOT_PASSWORD=<MAT_KHAU_ROOT_MANH>
 
-# 3. Xác thực JWT (BẮT BUỘC dài tối thiểu 32 ký tự theo Joi ValidationSchema)
-JWT_SECRET=<CHUOI_NGAU_NHIEN_TOI_THIEU_32_KY_TU>
+JWT_SECRET=<CHUOI_BI_MAT_TOI_THIEU_32_KY_TU>
 JWT_EXPIRATION=24h
 
-# 4. Cấu hình Lưu trữ AWS S3
-# Đặt STORAGE_DRIVER=s3 để kích hoạt S3StorageService thay cho LocalStorageService.
-# ĐỂ TRỐNG 2 dòng Access Key bên dưới để AWS SDK tự động lấy quyền qua IAM Role của EC2!
 STORAGE_DRIVER=s3
-UPLOAD_DIR=./uploads
 MAX_FILE_SIZE_MB=50
 AWS_REGION=ap-southeast-2
-AWS_BUCKET_NAME=<TEN_BUCKET_CUA_BAN>
+AWS_BUCKET_NAME=<TEN_BUCKET_S3_CUA_BAN>
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 
-# 5. Cấu hình gửi Email OTP xác thực tài khoản & quên mật khẩu (Gmail App Password)
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
-SMTP_USER=<DIA_CHI_GMAIL_CUA_BAN>
-SMTP_PASSWORD=<MAT_KHAU_UNG_DUNG_16_KY_TU>
+SMTP_USER=<GMAIL_CUA_BAN>
+SMTP_PASSWORD=<GMAIL_APP_PASSWORD_16_KY_TU>
 MAIL_FROM="Simple Storage" <no-reply@simplestorage.app>
 
-# 6. Đăng nhập Google OAuth 2.0 (Trỏ callback qua tên miền HTTPS của Vercel)
-GOOGLE_CLIENT_ID=<GOOGLE_OAUTH_CLIENT_ID>
-GOOGLE_CLIENT_SECRET=<GOOGLE_OAUTH_CLIENT_SECRET>
-GOOGLE_CALLBACK_URL=https://simple-storage-nu.vercel.app/api/auth/google/callback
-FRONTEND_URL=https://simple-storage-nu.vercel.app
+GOOGLE_CLIENT_ID=<GOOGLE_CLIENT_ID>
+GOOGLE_CLIENT_SECRET=<GOOGLE_CLIENT_SECRET>
+GOOGLE_CALLBACK_URL=https://<TEN_MIEN_VERCEL>/api/auth/google/callback
+FRONTEND_URL=https://<TEN_MIEN_VERCEL>
 ```
-*(Nhấn `Ctrl + O` ➔ `Enter` để lưu và `Ctrl + X` để thoát `nano`).*
 
-#### 6.3. Build container, khởi chạy dịch vụ & tạo bảng dữ liệu (Migration)
+Build và chạy ngầm 2 container (`storage-service-app` + `storage-service-mysql`), sau đó chạy Migration tạo bảng:
 
 ```bash
-# 1. Đóng gói image NestJS (Node 24 Alpine) và khởi chạy cả MySQL 8.4 + App ở chế độ nền
 docker compose up -d --build
-
-# 2. Theo dõi tiến trình chờ MySQL đạt trạng thái (healthy) và NestJS khởi động xong
-docker compose ps
-docker compose logs -f app
-```
-*(Khi thấy dòng `Nest application successfully started` và `Application is running on port 3000`, nhấn `Ctrl + C` để thoát xem log).*
-
-```bash
-# 3. Chạy TypeORM Migration để khởi tạo đầy đủ các bảng (users, folders, files, file_shares, share_links)
 docker compose exec app npm run migration:run
-```
 
-#### 6.4. Kiểm tra xác nhận Backend trên EC2 đã sẵn sàng
-
-```bash
-# Kiểm tra phản hồi HTTP nội bộ (kết quả mong đợi: {"statusCode":200,"message":"Success","data":"Hello World!",...})
-curl -s http://localhost:3000/api
-
-# Kiểm tra tài nguyên tiêu thụ thực tế của 2 container
+# Kiểm tra các container đang chạy và gọi thử API
+docker compose ps
 docker stats --no-stream
+curl -s http://localhost:3000/api
 ```
 
-Từ trình duyệt trên máy tính cá nhân, mở thử:
-- `http://<EC2_PUBLIC_IP>:3000/api` ➔ Nhận JSON `200 Success`.
-- `http://<EC2_PUBLIC_IP>:3000/api/docs` ➔ Giao diện tài liệu **Swagger UI** hiển thị đầy đủ các nhóm API.
+![Bước 4 – Màn hình SSH trên EC2 sau khi dựng thành công 2 container Docker và kiểm tra API trả về 200 Success](./docs/images/deploy/08_ec2_ssh_docker_compose.png)
 
 ---
 
-### Bước 7: Triển khai Giao diện Frontend lên Vercel & Cấu hình HTTPS Reverse Proxy
+# Phần 3. Cấu hình Kết nối & Triển khai Frontend (`storage-service-fe`) lên Vercel
 
-Vì trang web trên Vercel chạy giao thức bảo mật **`HTTPS`**, còn Backend trên EC2 chạy **`HTTP` cổng `3000`**, nếu trình duyệt gọi trực tiếp sang `http://<EC2_PUBLIC_IP>:3000` sẽ bị chặn bởi chính sách **Mixed Content**.
+## Bước 1: Cấu hình Proxy kết nối từ Vercel sang EC2
 
-Dự án giải quyết bằng cơ chế **Serverless HTTP Stream Proxy** đặt ngay trong kho mã nguồn Frontend (`storage-service-fe`):
+Vì Frontend trên Vercel chạy **`HTTPS`** còn Backend EC2 chạy **`HTTP` cổng `3000`**, kho Frontend sử dụng Serverless Proxy tại [`api/index.js`](https://github.com/vuluongvu/simple-storage-file-fe/blob/main/api/index.js) và cấu hình rewrite trong [`vercel.json`](https://github.com/vuluongvu/simple-storage-file-fe/blob/main/vercel.json) để chuyển tiếp mọi request `/api/*` về EC2 mà không bị trình duyệt chặn *Mixed Content*:
 
-1. Trong kho `simple-storage-file-fe`, kiểm tra tệp `api/index.js` và đảm bảo thông số `host` trỏ đúng vào **Public IPv4** hiện tại của máy chủ EC2:
+1. Đảm bảo [`src/environments/environment.prod.ts`](https://github.com/vuluongvu/simple-storage-file-fe/blob/main/src/environments/environment.prod.ts) giữ nguyên đường dẫn tương đối:
+   ```ts
+   export const environment = {
+     production: true,
+     apiUrl: '/api',
+   };
+   ```
+2. Mở tệp `api/index.js` trong repo `storage-service-fe`, thay trường `host` bằng đúng địa chỉ **Public IPv4 của máy chủ EC2** bạn vừa dựng ở Phần 2:
    ```js
    const proxyReq = http.request(
      {
-       host: '<EC2_PUBLIC_IP>', // Ví dụ: '3.25.190.167'
+       host: '3.25.190.167', // Điền Public IPv4 của EC2
        port: 3000,
        path: targetPath,
        method: req.method,
        headers: headers,
      },
-     // ...
+     (proxyRes) => {
+       res.writeHead(proxyRes.statusCode, proxyRes.headers);
+       proxyRes.pipe(res);
+     }
    );
    ```
-   *(Tệp `vercel.json` đã cấu hình sẵn rewrite mọi đường dẫn `/api(.*)` vào `/api/index.js?__path=$1` kèm `bodyParser: false` để truyền luồng upload file trực tiếp không giới hạn bộ đệm).*
-2. Truy cập [https://vercel.com/new](https://vercel.com/new), đăng nhập bằng **GitHub** và nhấn **Import** kho mã nguồn **`simple-storage-file-fe`**.
-3. Kiểm tra thiết lập Build tự động của Vercel:
+3. Kiểm tra build thử bản Production trên máy rồi đẩy lên GitHub:
+   ```bash
+   npm run build
+   git add .
+   git commit -m "chore: update EC2 backend IP in Vercel proxy"
+   git push origin main
+   ```
+
+---
+
+## Bước 2: Phát hành Frontend trên Vercel & Khớp CORS 2 chiều
+
+1. Truy cập https://vercel.com/new, đăng nhập bằng **GitHub** và nhấn **Import** kho **`simple-storage-file-fe`**.
+2. Kiểm tra thông số Build tự động của Vercel:
    - **Framework Preset:** `Angular`
-   - **Build Command:** `ng build` (hoặc `npm run build`)
+   - **Build Command:** `ng build`
    - **Output Directory:** `dist/storage-service-fe/browser`
-4. Nhấn **Deploy**. Sau khoảng 1 phút, Vercel cấp tên miền `https://<ten-du-an>.vercel.app/`.
-5. *(Nếu dùng Đăng nhập bằng Google)* Mở **Google Cloud Console** ➔ **APIs & Services** ➔ **Credentials** ➔ thêm các URL sau vào OAuth 2.0 Client ID:
-   - **Authorized JavaScript origins:** `https://<ten-du-an>.vercel.app`
-   - **Authorized redirect URIs:** `https://<ten-du-an>.vercel.app/api/auth/google/callback`
-   Đồng thời đảm bảo `CORS_ORIGIN`, `FRONTEND_URL` và `GOOGLE_CALLBACK_URL` trong `.env` trên EC2 khớp với tên miền Vercel này (nếu vừa sửa `.env` trên EC2, chạy `docker compose up -d --force-recreate app`).
+3. Nhấn **Deploy** và đợi khoảng 1 phút tới khi trạng thái chuyển sang **`Ready`**, nhận tên miền `https://<ten-du-an>.vercel.app/`.
+4. Quay lại tệp `.env` trên máy chủ EC2, cập nhật chính xác tên miền Vercel vừa được cấp vào `CORS_ORIGIN`, `FRONTEND_URL` và `GOOGLE_CALLBACK_URL`, sau đó nạp lại container:
+   ```bash
+   docker compose up -d --force-recreate app
+   ```
+
+![Giao diện quản lý dự án trên Vercel sau khi phát hành thành công Frontend từ nhánh main](./docs/images/deploy/09_vercel_frontend_deploy.png)
 
 ---
 
-### Bước 8: Kiểm thử Nghiệm thu End-to-End sau khi Triển khai
+# Phần 4. Kiểm tra Hệ thống Sau khi Cài đặt & Deploy
 
-Thực hiện lần lượt 5 bước kiểm tra sau để xác nhận toàn bộ chuỗi **Vercel ↔ EC2 ↔ MySQL ↔ S3** hoạt động đồng bộ:
+Sau khi cả Backend và Frontend đều đã chạy trực tuyến, mở địa chỉ Vercel của bạn để kiểm tra nhanh các luồng chính xác nhận hệ thống đã ăn khớp hoàn toàn với MySQL và Amazon S3:
 
-1. **Đăng ký & Xác thực tài khoản:** Mở `https://<ten-du-an>.vercel.app/`, tạo tài khoản mới (nhập mã OTP gửi về email) hoặc chọn *Continue with Google*.
-2. **Tạo cây thư mục:** Nhấn **New Folder** ➔ tạo thư mục mới (dữ liệu ghi vào bảng `folders` trong MySQL trên EC2).
-3. **Upload tệp & đối chiếu trên S3 Console:** Nhấn **Upload File** và chọn 1 ảnh hoặc PDF. Sau khi báo thành công:
-   - Mở lại **AWS Management Console → Amazon S3 → Bucket của bạn**.
-   - Nhấn nút **Refresh**: bạn sẽ thấy tiền tố thư mục `user_<ID>/` tự động xuất hiện cùng tệp `<uuid>.pdf` / `<uuid>.png` bên trong.
-4. **Kiểm tra Xem trước & Chia sẻ:** Mở xem trước tệp trực tuyến, chia sẻ qua email cho tài khoản thứ 2 (kiểm tra mục *Shared with me* / *Shared by me*) và tạo *Public Link* mở thử trên trình duyệt ẩn danh.
-5. **Kiểm tra Hạn mức lưu trữ:** Vào mục **Dashboard** xác nhận dung lượng đã dùng trên tổng hạn mức `50.00 GB` được cộng chính xác.
+### 4.1. Đăng ký & Đăng nhập tài khoản
+Truy cập trang chủ, tạo tài khoản mới (nhập mã OTP gửi qua Gmail hoặc xem mã OTP trong `docker compose logs app` nếu chưa điền SMTP) hoặc đăng nhập nhanh bằng Google:
 
----
+| Đăng ký tài khoản mới (Hạn mức 50 GB) | Đăng nhập hệ thống |
+| :---: | :---: |
+| ![Màn hình tạo tài khoản mới](./docs/images/deploy/14_fe_register_ui.png) | ![Màn hình đăng nhập](./docs/images/deploy/15_fe_login_ui.png) |
 
-## 4. Thiết lập Tự động hóa CI/CD với GitHub Actions
+### 4.2. Tạo thư mục, tải tệp lên & kiểm tra đồng bộ trong S3 Bucket
+Nhấn **New Folder** tạo thư mục và nhấn **Upload File** tải thử một tệp lên. Ngay sau khi tải xong, mở lại **Amazon S3 Console** bấm *Refresh* để xác nhận thư mục riêng `user_<ID>/` đã tự động sinh ra và lưu tệp an toàn trong bucket:
 
-Kho mã nguồn Backend đã cấu hình sẵn workflow tại [`.github/workflows/cicd.yml`](./.github/workflows/cicd.yml). Mỗi khi có `push` hoặc `pull_request` vào nhánh `master` / `main`:
+![Hộp thoại tải tệp lên hệ thống (hỗ trợ tối đa 50 MB/tệp và chọn quyền hiển thị)](./docs/images/deploy/16_fe_upload_modal.png)
 
-1. **Job 1 — `Lint, Test & Build` (CI):**
-   - Khởi tạo môi trường Ubuntu với **Node.js 24**.
-   - Cài đặt gói phụ thuộc (`npm ci`).
-   - Chạy kiểm tra mã nguồn tĩnh với Oxlint (`npm run lint`).
-   - Chạy toàn bộ **90 Unit Tests** trên 11 module với Vitest (`npm run test`).
-   - Kiểm tra biên dịch bản build production (`npm run build`).
-2. **Job 2 — `Deploy to AWS EC2` (CD):**
-   - Chỉ kích hoạt khi đẩy code lên `master`/`main` **và** Job CI đã vượt qua 100%.
-   - Tự động SSH vào máy chủ EC2, kéo code mới nhất, build lại image Docker, chạy migration mới và dọn dẹp image cũ không còn dùng (`docker image prune -f`).
+![Giao diện My Files hiển thị thư mục và các tệp vừa tải lên](./docs/images/deploy/11_app_my_files_live.png)
 
-### Cách khai báo Secrets trên GitHub để bật tự động Deploy
-1. Trên AWS EC2 **Security Group**, đảm bảo cổng `22 (SSH)` cho phép kết nối từ GitHub Actions runner (`0.0.0.0/0`).
-2. Mở kho GitHub `simple-storage-file` ➔ **Settings** ➔ **Secrets and variables** ➔ **Actions** ➔ **New repository secret** và thêm 3 biến:
+![Đối chiếu trên Amazon S3 Console: các thư mục user_N/ được tự động tạo khi có người dùng tải tệp](./docs/images/deploy/10_s3_user_folders_synced.png)
 
-| Tên Secret | Giá trị cần điền |
-| :--- | :--- |
-| `EC2_HOST` | Địa chỉ Public IPv4 của máy chủ EC2 (ví dụ: `3.25.190.167`) |
-| `EC2_USER` | `ubuntu` |
-| `EC2_SSH_KEY` | Toàn bộ nội dung văn bản của tệp `storage-service-key.pem` (bao gồm cả dòng `-----BEGIN...` và `-----END...`) |
+### 4.3. Kiểm tra chia sẻ tệp, thu hồi Public Link & thống kê Dashboard
+Thử chia sẻ tệp qua email hoặc tạo **Public Link** (và thử thu hồi link để kiểm tra trang chặn truy cập `Link Unavailable`), sau đó mở mục **Dashboard** kiểm tra dung lượng đã dùng trên tổng `50.00 GB`:
 
-> Nếu chưa khai báo các Secret trên, workflow vẫn tự động chạy phần **CI** và bỏ qua bước SSH một cách an toàn (không gây báo lỗi đỏ trên repo).
+![Hộp thoại chia sẻ tệp qua Email và tạo đường dẫn công khai (Public Link)](./docs/images/deploy/17_fe_share_modal.png)
+
+![Màn hình chặn truy cập ngay sau khi chủ sở hữu thu hồi Public Link](./docs/images/deploy/18_fe_public_link_revoked.png)
+
+![Giao diện Dashboard thống kê dung lượng lưu trữ đám mây và hoạt động chia sẻ](./docs/images/deploy/12_app_dashboard_quota.png)
 
 ---
 
-## 5. Các lệnh Quản trị, Giám sát & Sao lưu Vận hành trên EC2
+# Phần 5. Cấu hình Tự động Cập nhật Code mới (CI/CD)
 
+- **Phía Frontend (`storage-service-fe`):** Đã tự động hoàn toàn qua GitHub Integration của Vercel — mỗi khi `git push origin main`, Vercel tự build và cập nhật giao diện mới.
+- **Phía Backend (`storage-service-api`):** Đã có sẵn workflow [`.github/workflows/cicd.yml`](./.github/workflows/cicd.yml) tự chạy `oxlint`, 90 bài unit tests (`vitest`), `nest build` và SSH cập nhật Docker trên EC2 mỗi khi `git push origin master`. Để bật chế độ tự động Deploy:
+  1. Mở cổng `22` trên Security Group của EC2 cho phép GitHub runner kết nối.
+  2. Vào repo GitHub `simple-storage-file` ➔ **Settings → Secrets and variables → Actions** và thêm 3 biến:
+     - `EC2_HOST`: Địa chỉ Public IPv4 của máy chủ EC2 (ví dụ `3.25.190.167`).
+     - `EC2_USER`: `ubuntu`.
+     - `EC2_SSH_KEY`: Toàn bộ nội dung tệp khóa `storage-service-key.pem`.
+
+---
+
+# Phần 6. Lệnh Quản trị EC2 & Xử lý Sự cố Thường gặp
+
+### Các lệnh vận hành nhanh trên máy chủ EC2
 ```bash
 cd ~/apps/simple-storage-file
 
@@ -423,60 +374,25 @@ cd ~/apps/simple-storage-file
 docker compose logs -f --tail=100 app
 docker compose logs -f --tail=50 mysql
 
-# Khởi động lại nhanh ứng dụng sau khi chỉnh sửa tệp .env
+# Nạp lại biến môi trường sau khi sửa .env
 docker compose up -d --force-recreate app
 
-# Cập nhật phiên bản mã nguồn mới bằng tay (nếu không qua CI/CD)
+# Cập nhật phiên bản mới thủ công (không dùng CI/CD)
 git pull origin master
 docker compose up -d --build
 docker compose exec app npm run migration:run
 docker image prune -f
 
-# Sao lưu (Backup) toàn bộ cơ sở dữ liệu MySQL ra tệp .sql trên máy chủ EC2
+# Sao lưu CSDL MySQL ra file .sql
 docker compose exec -T mysql mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" storage_online > backup_$(date +%F).sql
-
-# Kiểm tra dung lượng ổ đĩa EBS 20 GiB và bộ nhớ RAM/Swap
-df -h
-free -h
 ```
 
----
+### Xử lý một số lỗi thường gặp
 
-## 6. Chạy Môi trường Phát triển Cục bộ (Local Development)
-
-Khi phát triển tính năng trên máy cá nhân mà chưa cần kết nối AWS S3, hệ thống hỗ trợ sẵn `LocalStorageService` (`STORAGE_DRIVER=local`) lưu tệp vào thư mục `./uploads`:
-
-```bash
-# 1. Tạo tệp môi trường cục bộ
-cp .env.example .env
-
-# 2. Dựng MySQL 8.4 bằng Docker (hoặc dựng cả App + MySQL với `docker compose up -d --build`)
-docker compose up mysql -d
-
-# 3. Cài đặt thư viện & khởi tạo bảng dữ liệu
-npm install
-npm run migration:run
-
-# 4. Chạy server chế độ watch (http://localhost:3000/api/docs)
-npm run start:dev
-
-# 5. Chạy kiểm tra chất lượng mã nguồn & kiểm thử
-npm run lint
-npm run test
-npm run test:e2e
-```
-
----
-
-## 7. Cẩm nang Xử lý Sự cố Thực tế (Troubleshooting)
-
-| STT | Lỗi / Triệu chứng gặp phải | Nguyên nhân gốc | Cách khắc phục triệt để |
-| :---: | :--- | :--- | :--- |
-| 1 | Web trên Vercel báo lỗi **`502 Backend unreachable`** | Máy chủ EC2 bị tắt/bật lại (*Stop → Start*) làm AWS cấp lại **Public IPv4 mới** (nếu không dùng Elastic IP), hoặc cổng `3000` chưa mở | 1. Kiểm tra Public IPv4 mới của EC2 trên AWS Console.<br>2. Cập nhật IP mới vào `api/index.js` bên repo Frontend rồi push để Vercel deploy lại (hoặc gắn cố định 1 *Elastic IP* cho EC2).<br>3. Kiểm tra Security Group đã mở cổng `3000` (`0.0.0.0/0`). |
-| 2 | Upload / Download tệp trả lỗi **`500 Failed to upload file to S3 storage`** hoặc **`AccessDenied`** | Chưa gắn IAM Role vào EC2, sai tên bucket, sai Region hoặc điền nhầm Access Key rỗng/hỏng vào `.env` | 1. Vào EC2 ➔ *Actions → Security → Modify IAM role* kiểm tra đã chọn `simple-storage-file-ec2-role`.<br>2. Mở `.env` kiểm tra `STORAGE_DRIVER=s3`, `AWS_REGION=ap-southeast-2`, đúng `AWS_BUCKET_NAME` và **để trống hoàn toàn** `AWS_ACCESS_KEY_ID=`, `AWS_SECRET_ACCESS_KEY=`. |
-| 3 | Không SSH được vào EC2 (`Connection timed out`) | Đổi mạng Wi-Fi/4G khiến địa chỉ IP cá nhân thay đổi không còn khớp với rule `/32` trong Security Group | Vào AWS Console ➔ **EC2 → Security Groups → Edit inbound rules** ➔ tại dòng cổng `22`, chọn lại **My IP** và nhấn **Save rules**. |
-| 4 | Container `storage-service-app` tự thoát ngay khi chạy (`Exited`) | Chuỗi `JWT_SECRET` trong `.env` ngắn hơn 32 ký tự (bị `Joi.validationSchema` từ chối) hoặc sai thông tin MySQL | Chạy `docker compose logs app` để đọc thông báo lỗi chính xác từ Joi/TypeORM, sửa lại `.env` và chạy `docker compose up -d --force-recreate app`. |
-| 5 | Mất toàn bộ tài khoản & danh sách tệp sau khi chạy lệnh dọn Docker | Đã gõ nhầm lệnh `docker compose down -v` (cờ `-v` xóa luôn cả `storage_mysql_data` volume) | Chỉ dùng `docker compose down` hoặc `docker compose restart`; tuyệt đối không truyền cờ `-v` trên máy chủ đang vận hành thật. |
-| 6 | Không nhận được email mã OTP khi đăng ký | Điền mật khẩu đăng nhập Gmail thường thay vì *Mật khẩu ứng dụng (App Password)* 16 ký tự | Bật xác minh 2 bước trên tài khoản Google ➔ tạo *App Password* 16 ký tự điền vào `SMTP_PASSWORD` trong `.env` (nếu để trống `SMTP_HOST`, mã OTP vẫn được in ra trong `docker compose logs app` để test). |
-| 7 | Đăng nhập Google báo **`redirect_uri_mismatch`** | URL trong `GOOGLE_CALLBACK_URL` lệch với khai báo trên Google Cloud Console | Đảm bảo cả trong `.env` trên EC2 lẫn mục *Authorized redirect URIs* trên Google Cloud Console đều khớp chính xác từng ký tự `https://<domain>.vercel.app/api/auth/google/callback`. |
-| 8 | Treo máy chủ EC2 lúc đang chạy `docker compose up -d --build` | Thiếu RAM tạm thời trong lúc biên dịch TypeScript trên gói `t3.small` (2 GiB RAM) | Tạo tệp Swap 2 GB theo đúng hướng dẫn tại **Mục 5.2** trước khi chạy lệnh build. |
+| Triệu chứng lỗi | Nguyên nhân | Cách khắc phục |
+| :--- | :--- | :--- |
+| Web trên Vercel báo **`502 Backend unreachable`** | EC2 bị Stop/Start làm đổi Public IPv4 (nếu không gắn Elastic IP), hoặc cổng `3000` chưa mở | Cập nhật IP EC2 mới vào `api/index.js` bên repo Frontend rồi push lại, và kiểm tra cổng `3000` trong Security Group. |
+| Upload/Download tệp báo **`500`** hoặc **`AccessDenied`** | Chưa gắn IAM Role vào EC2, sai `AWS_BUCKET_NAME` hoặc điền nhầm Access Key vào `.env` | Kiểm tra **IAM instance profile** của EC2 đã chọn `simple-storage-file-ec2-role`, kiểm tra `STORAGE_DRIVER=s3`, `AWS_REGION=ap-southeast-2` và để trống 2 biến Access Key. |
+| Không SSH được (`Connection timed out`) | Đổi mạng làm thay đổi IP cá nhân khỏi rule `/32` | Vào EC2 **Security Group → Edit inbound rules**, chọn lại **My IP** ở cổng `22`. |
+| Mất dữ liệu MySQL sau khi dọn container | Gõ nhầm `docker compose down -v` (cờ `-v` xóa luôn volume) | Chỉ dùng `docker compose down` hoặc `docker compose restart`; tuyệt đối không thêm cờ `-v` trên production. |
+| Đăng nhập Google báo **`redirect_uri_mismatch`** | Lệch URL callback giữa `.env` và Google Cloud Console | Đồng bộ chính xác `https://<domain>.vercel.app/api/auth/google/callback` ở cả 2 nơi. |
